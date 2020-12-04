@@ -68,9 +68,8 @@ function from_file(file::String)::UnionFind
           a -> map(x -> parse(Int, x), a)
 
         union(uf, p, q)
-        # println("$(p) $(q)")
       end
-      # println("found: $(count(uf)) components.")
+
       return uf
     end
 
