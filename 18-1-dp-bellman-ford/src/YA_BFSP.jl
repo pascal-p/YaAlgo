@@ -5,7 +5,7 @@ module YA_BFSP
 
   export add_edge, v, e, adj, has_edge
   export dist_to, has_path_to, path_to, has_negative_cycle,
-    negative_cycle
+    negative_cycle, min_dist
 
   include("edge_weighted_di_graph.jl")
   include("bellman_ford_sp.jl")
