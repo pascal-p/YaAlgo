@@ -1,0 +1,12 @@
+name = "ya-algo"
+uuid = "f8b2b00c-d2a4-4378-9a2a-ad916f89e742"
+authors = ["Pascal P <lacsap_666@yahoo.fr>"]
+version = "0.1.0"
+
+[deps]
+DataStructures = "864edb3b-99cc-5e75-8d2d-829cb0a9cfe8"
+JuliaFormatter = "98e50ef6-434e-11e9-1051-2b60c6c9e899"
+Pluto = "c3e4b0f8-55cb-11ea-2926-15256bba5781"
+PlutoUI = "7f904dfe-b85e-4ff6-b463-dae2292396a8"
+StaticLint = "b3cc710f-9c33-5bdb-a03d-a94903873e97"
+Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
