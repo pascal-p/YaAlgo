@@ -38,8 +38,8 @@ Week 3 explores **Approximation Algorithms**—designing polynomial-time algorit
 
 - **Assignment Spec**: [20-1-tsp-heuristic/README.md](../../Assignments/20-1-tsp-heuristic/README.md)
 - **Existing Julia Implementation**:
-  - Graded PA: [nn_tsp.jl](../../Assignments/20-1-tsp-heuristic/nn_tsp.jl), [nn_tsp_alt.jl](../../Assignments/20-1-tsp-heuristic/nn_tsp_alt.jl)
-  - Tests: [runtests.jl](../../Assignments/20-1-tsp-heuristic/runtests.jl), [runtest_challenge.jl](../../Assignments/20-1-tsp-heuristic/runtest_challenge.jl), [runtests_alt.jl](../../Assignments/20-1-tsp-heuristic/runtests_alt.jl), [runtest_alt_challenge.jl](../../Assignments/20-1-tsp-heuristic/runtest_alt_challenge.jl)
+  - Graded PA: [nn_tsp.jl](../../Assignments/20-1-tsp-heuristic/julia_orig/nn_tsp.jl), [nn_tsp_alt.jl](../../Assignments/20-1-tsp-heuristic/julia_orig/nn_tsp_alt.jl)
+  - Tests: [runtests.jl](../../Assignments/20-1-tsp-heuristic/julia_orig/runtests.jl), [runtest_challenge.jl](../../Assignments/20-1-tsp-heuristic/julia_orig/runtest_challenge.jl), [runtests_alt.jl](../../Assignments/20-1-tsp-heuristic/julia_orig/runtests_alt.jl), [runtest_alt_challenge.jl](../../Assignments/20-1-tsp-heuristic/julia_orig/runtest_alt_challenge.jl)
 
 ### 3.1 Problem Specification
 Download `nn.txt`, which contains the coordinates of **33,708 cities**:

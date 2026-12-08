@@ -51,8 +51,8 @@ Week 3 focuses on **QuickSort**—one of the greatest practical algorithms and t
 
 - **Assignment Spec**: [03-quick-sort/README.md](../../Assignments/03-quick-sort/README.md)
 - **Existing Julia Implementation**:
-  - Graded PA: [quicksort.jl](../../Assignments/03-quick-sort/quicksort.jl), [cmp_counting.jl](../../Assignments/03-quick-sort/cmp_counting.jl), [quicksort_fast_3way.jl](../../Assignments/03-quick-sort/quicksort_fast_3way.jl)
-  - Tests: [runtests_qs_std.jl](../../Assignments/03-quick-sort/runtests_qs_std.jl), [runtests_qs_3way.jl](../../Assignments/03-quick-sort/runtests_qs_3way.jl)
+  - Graded PA: [quicksort.jl](../../Assignments/03-quick-sort/julia_orig/quicksort.jl), [cmp_counting.jl](../../Assignments/03-quick-sort/julia_orig/cmp_counting.jl), [quicksort_fast_3way.jl](../../Assignments/03-quick-sort/julia_orig/quicksort_fast_3way.jl)
+  - Tests: [runtests_qs_std.jl](../../Assignments/03-quick-sort/julia_orig/runtests_qs_std.jl), [runtests_qs_3way.jl](../../Assignments/03-quick-sort/julia_orig/runtests_qs_3way.jl)
 
 ### 3.1 Problem Specification
 Compute the total number of comparisons used to sort the 10,000 distinct integers in `QuickSort.txt` using the recursive QuickSort algorithm under three different pivot selection rules.

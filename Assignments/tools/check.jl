@@ -7,6 +7,8 @@ Usage (from Stanford_Algos/Assignments):
 Options:
   -h, --help            Show this help message and exit
   --all                 Audit all project directories in Assignments/
+  --orig                Target original Julia implementation (`<project>/julia_orig/`)
+  --modern              Target modern Julia implementation (`<project>/julia/`)
   --fmt                 Format `.jl` files in-place via `JuliaFormatter`
   --no-fmt              Skip `JuliaFormatter` format check
   --jet                 Run static analysis via `JET.report_file`
@@ -24,6 +26,8 @@ Usage (from Stanford_Algos/Assignments):
 Options:
   -h, --help            Show this help message and exit
   --all                 Audit all project directories in Assignments/
+  --orig                Target original Julia implementation (`<project>/julia_orig/`)
+  --modern              Target modern Julia implementation (`<project>/julia/`)
   --fmt                 Format `.jl` files in-place via `JuliaFormatter`
   --no-fmt              Skip `JuliaFormatter` format check
   --jet                 Run static analysis via `JET.report_file`
@@ -38,10 +42,11 @@ Examples:
   julia --project=. tools/check.jl --all --no-fmt
 """
 
-const SKIP_DIRS = Set(["archive", "julia_orig", "_src.BAK", "tools", "testfiles", "tests", "sum"])
+const SKIP_DIRS = Set(["archive", "_src.BAK", "tools", "testfiles", "tests", "sum", "rust"])
 
 function parse_args(args::Vector{String})
     all_projects = false
+    target_mode = :auto
     fmt = false
     no_fmt = false
     jet = false
@@ -59,6 +64,10 @@ function parse_args(args::Vector{String})
             exit(0)
         elseif a == "--all"
             all_projects = true
+        elseif a == "--orig"
+            target_mode = :orig
+        elseif a == "--modern"
+            target_mode = :modern
         elseif a == "--fmt"
             fmt = true
         elseif a == "--no-fmt"
@@ -96,6 +105,7 @@ function parse_args(args::Vector{String})
     return (
         project = isempty(pos) ? nothing : pos[1],
         all_projects = all_projects,
+        target_mode = target_mode,
         fmt = fmt,
         no_fmt = no_fmt,
         jet = jet,
@@ -258,13 +268,34 @@ function run_single_test_subprocess(
     end
 end
 
+function resolve_target_dir(proj_dir::String, target_mode::Symbol)::Union{Nothing,String}
+    if target_mode == :orig
+        d = joinpath(proj_dir, "julia_orig")
+        return isdir(d) ? d : nothing
+    elseif target_mode == :modern
+        d = joinpath(proj_dir, "julia")
+        return isdir(d) ? d : nothing
+    else
+        d_mod = joinpath(proj_dir, "julia")
+        isdir(d_mod) && return d_mod
+        d_orig = joinpath(proj_dir, "julia_orig")
+        isdir(d_orig) && return d_orig
+        return proj_dir
+    end
+end
+
 function check_project(assign_root::String, proj_name::String, opts; quiet::Bool = false)
-    proj_dir = isdir(proj_name) ? abspath(proj_name) : joinpath(assign_root, proj_name)
-    isdir(proj_dir) || error("Project directory not found: $proj_dir")
+    proj_root = isdir(proj_name) ? abspath(proj_name) : joinpath(assign_root, proj_name)
+    isdir(proj_root) || error("Project directory not found: $proj_root")
+
+    proj_dir = resolve_target_dir(proj_root, opts.target_mode)
+    if isnothing(proj_dir)
+        return (project = basename(proj_root), syntax = true, fmt = true, passed = 0, failed = 0, timeout = 0, details = ["No $(opts.target_mode) directory"])
+    end
 
     files = collect_jl_files(proj_dir)
     if isempty(files)
-        return (project = basename(proj_dir), syntax = false, fmt = true, passed = 0, failed = 0, timeout = 0, details = ["No .jl files"])
+        return (project = basename(proj_root), syntax = false, fmt = true, passed = 0, failed = 0, timeout = 0, details = ["No .jl files"])
     end
 
     syn_ok = check_syntax(files; quiet = quiet)
@@ -304,7 +335,7 @@ function check_project(assign_root::String, proj_name::String, opts; quiet::Bool
     end
 
     return (
-        project = basename(proj_dir),
+        project = basename(proj_root),
         syntax = syn_ok,
         fmt = fmt_ok,
         passed = passed,

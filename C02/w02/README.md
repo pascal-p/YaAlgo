@@ -36,8 +36,8 @@ Week 2 covers **Dijkstra's Single-Source Shortest-Path Algorithm** for directed 
 
 - **Assignment Spec**: [07-dijkstra-sp/README.md](../../Assignments/07-dijkstra-sp/README.md)
 - **Existing Julia Implementation**:
-  - Graded PA (`YA_DSP`): [dijkstra_sp.jl](../../Assignments/07-dijkstra-sp/dijkstra_sp.jl), [src/YA_DSP.jl](../../Assignments/07-dijkstra-sp/src/YA_DSP.jl), [src/dijkstra_shortest_path.jl](../../Assignments/07-dijkstra-sp/src/dijkstra_shortest_path.jl)
-  - Tests: [runtests.jl](../../Assignments/07-dijkstra-sp/runtests.jl)
+  - Graded PA (`YA_DSP`): [dijkstra_sp.jl](../../Assignments/07-dijkstra-sp/julia_orig/dijkstra_sp.jl), [src/YA_DSP.jl](../../Assignments/07-dijkstra-sp/julia_orig/src/YA_DSP.jl), [src/dijkstra_shortest_path.jl](../../Assignments/07-dijkstra-sp/julia_orig/src/dijkstra_shortest_path.jl)
+  - Tests: [runtests.jl](../../Assignments/07-dijkstra-sp/julia_orig/runtests.jl)
 
 ### 3.1 Problem Specification
 Download `dijkstraData.txt`, which contains the adjacency list representation of an undirected graph with 200 vertices labeled 1 to 200.

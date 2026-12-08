@@ -48,8 +48,8 @@ Week 4 covers two topics: **Linear-Time Selection** (both randomized RSelect and
 
 - **Assignment Spec**: [05-graph-mincut/README.md](../../Assignments/05-graph-mincut/README.md)
 - **Existing Julia Implementation**:
-  - Graded PA: [src/karger_mincut.jl](../../Assignments/05-graph-mincut/src/karger_mincut.jl) | Runner/Tests: [runtests.jl](../../Assignments/05-graph-mincut/runtests.jl), [runtest-files.jl](../../Assignments/05-graph-mincut/runtest-files.jl), [runtest-challenge.jl](../../Assignments/05-graph-mincut/runtest-challenge.jl)
-  - Companion Module: [04-selection/README.md](../../Assignments/04-selection/README.md) ([src/rselect.jl](../../Assignments/04-selection/src/rselect.jl), [src/dselect.jl](../../Assignments/04-selection/src/dselect.jl), [runtests-rselect.jl](../../Assignments/04-selection/runtests-rselect.jl), [runtests-dselect.jl](../../Assignments/04-selection/runtests-dselect.jl))
+  - Graded PA: [src/karger_mincut.jl](../../Assignments/05-graph-mincut/julia_orig/src/karger_mincut.jl) | Runner/Tests: [runtests.jl](../../Assignments/05-graph-mincut/julia_orig/runtests.jl), [runtest-files.jl](../../Assignments/05-graph-mincut/julia_orig/runtest-files.jl), [runtest-challenge.jl](../../Assignments/05-graph-mincut/julia_orig/runtest-challenge.jl)
+  - Companion Module: [04-selection/README.md](../../Assignments/04-selection/README.md) ([src/rselect.jl](../../Assignments/04-selection/julia_orig/src/rselect.jl), [src/dselect.jl](../../Assignments/04-selection/julia_orig/src/dselect.jl), [runtests-rselect.jl](../../Assignments/04-selection/julia_orig/runtests-rselect.jl), [runtests-dselect.jl](../../Assignments/04-selection/julia_orig/runtests-dselect.jl))
 
 ### 3.1 Problem Specification
 Download `kargerMinCut.txt`, which contains the adjacency list representation of a simple undirected graph with 200 vertices labeled 1 to 200.

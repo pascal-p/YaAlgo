@@ -43,8 +43,8 @@ Week 2 introduces computational intractability (**P vs. NP**, polynomial-time re
 
 - **Assignment Spec**: [19-1-tsp/README.md](../../Assignments/19-1-tsp/README.md)
 - **Existing Julia Implementation**:
-  - Graded PA: [dp_tsp.jl](../../Assignments/19-1-tsp/dp_tsp.jl), [src/common.jl](../../Assignments/19-1-tsp/src/common.jl)
-  - Tests: [runtests.jl](../../Assignments/19-1-tsp/runtests.jl), [runtest_challenge.jl](../../Assignments/19-1-tsp/runtest_challenge.jl)
+  - Graded PA: [dp_tsp.jl](../../Assignments/19-1-tsp/julia_orig/dp_tsp.jl), [src/common.jl](../../Assignments/19-1-tsp/julia_orig/src/common.jl)
+  - Tests: [runtests.jl](../../Assignments/19-1-tsp/julia_orig/runtests.jl), [runtest_challenge.jl](../../Assignments/19-1-tsp/julia_orig/runtest_challenge.jl)
 
 ### 3.1 Problem Specification
 Download `tsp.txt`, which contains the 2D Cartesian coordinates of 25 cities:

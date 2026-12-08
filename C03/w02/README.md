@@ -43,8 +43,8 @@ Week 2 studies **Kruskal's Minimum Spanning Tree Algorithm**, its reduction to *
 
 - **Assignment Specs**: [14-3-greedy-single-link-clustering/README.md](../../Assignments/14-3-greedy-single-link-clustering/README.md) | [14-4-greedy-clustering/README.md](../../Assignments/14-4-greedy-clustering/README.md)
 - **Existing Julia Implementation**:
-  - Single-Link $k$-Clustering: [clustering.jl](../../Assignments/14-3-greedy-single-link-clustering/clustering.jl), [single_link_clustering.jl](../../Assignments/14-3-greedy-single-link-clustering/single_link_clustering.jl), [runtests.jl](../../Assignments/14-3-greedy-single-link-clustering/runtests.jl), [runtests_clustering1.jl](../../Assignments/14-3-greedy-single-link-clustering/runtests_clustering1.jl)
-  - Hamming Big Clustering: [clustering.jl](../../Assignments/14-4-greedy-clustering/clustering.jl), [runtests_clustering.jl](../../Assignments/14-4-greedy-clustering/runtests_clustering.jl)
+  - Single-Link $k$-Clustering: [clustering.jl](../../Assignments/14-3-greedy-single-link-clustering/julia_orig/clustering.jl), [single_link_clustering.jl](../../Assignments/14-3-greedy-single-link-clustering/julia_orig/single_link_clustering.jl), [runtests.jl](../../Assignments/14-3-greedy-single-link-clustering/julia_orig/runtests.jl), [runtests_clustering1.jl](../../Assignments/14-3-greedy-single-link-clustering/julia_orig/runtests_clustering1.jl)
+  - Hamming Big Clustering: [clustering.jl](../../Assignments/14-4-greedy-clustering/julia_orig/clustering.jl), [runtests_clustering.jl](../../Assignments/14-4-greedy-clustering/julia_orig/runtests_clustering.jl)
   - Supporting Modules: [14-1-union-find](../../Assignments/14-1-union-find/README.md) (`YAUF`/`YAFUF`), [14-2-greedy-kruskal_mst](../../Assignments/14-2-greedy-kruskal_mst/README.md)
 
 ### 3.1 Problem 1: Kruskal-Based $k$-Clustering ($k=4$)

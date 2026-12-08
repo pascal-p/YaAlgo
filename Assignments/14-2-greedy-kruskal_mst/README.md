@@ -14,10 +14,10 @@ Directly precedes [Single-Link k-Clustering](../14-3-greedy-single-link-clusteri
 
 ## Files
 
-- [ug_kruskal-uf.jl](ug_kruskal-uf.jl) — Kruskal's MST using Union-Find
-- [ug_kruskal-vanilla.jl](ug_kruskal-vanilla.jl) — Kruskal's MST using direct cycle search
-- [utils/common.jl](utils/common.jl) — Shared graph/file parsing helpers
-- [runtests_ug_kruskal_uf.jl](runtests_ug_kruskal_uf.jl), [runtests_ug_kruskal_vanilla.jl](runtests_ug_kruskal_vanilla.jl) — Test suites
+- [ug_kruskal-uf.jl](julia_orig/ug_kruskal-uf.jl) — Kruskal's MST using Union-Find
+- [ug_kruskal-vanilla.jl](julia_orig/ug_kruskal-vanilla.jl) — Kruskal's MST using direct cycle search
+- [utils/common.jl](julia_orig/utils/common.jl) — Shared graph/file parsing helpers
+- [runtests_ug_kruskal_uf.jl](julia_orig/runtests_ug_kruskal_uf.jl), [runtests_ug_kruskal_vanilla.jl](julia_orig/runtests_ug_kruskal_vanilla.jl) — Test suites
 
 ## Running Tests
 

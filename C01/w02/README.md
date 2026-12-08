@@ -48,8 +48,8 @@ Week 2 covers three foundational Divide-and-Conquer applications (Counting Inver
 
 - **Assignment Spec**: [02-counting-inversions/README.md](../../Assignments/02-counting-inversions/README.md)
 - **Existing Julia Implementation**:
-  - Graded PA: [counting_inversions.jl](../../Assignments/02-counting-inversions/counting_inversions.jl) | Tests: [runtests.jl](../../Assignments/02-counting-inversions/runtests.jl)
-  - Companion Module: [01-strassen-algo/README.md](../../Assignments/01-strassen-algo/README.md) ([strassen_algo.jl](../../Assignments/01-strassen-algo/strassen_algo.jl), [runtests.jl](../../Assignments/01-strassen-algo/runtests.jl))
+  - Graded PA: [counting_inversions.jl](../../Assignments/02-counting-inversions/julia_orig/counting_inversions.jl) | Tests: [runtests.jl](../../Assignments/02-counting-inversions/julia_orig/runtests.jl)
+  - Companion Module: [01-strassen-algo/README.md](../../Assignments/01-strassen-algo/README.md) ([strassen_algo.jl](../../Assignments/01-strassen-algo/julia_orig/strassen_algo.jl), [runtests.jl](../../Assignments/01-strassen-algo/julia_orig/runtests.jl))
 
 ### 3.1 Problem Specification
 Download `IntegerArray.txt`, which contains all integers between 1 and 100,000 (inclusive) in an unsorted order with no repetitions. Compute the total number of inversions in the array:

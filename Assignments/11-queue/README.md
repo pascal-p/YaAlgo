@@ -10,9 +10,9 @@ Custom FIFO Queue (`YAQ`) implementation in Julia built on [Singly Linked List (
 
 ## Files
 
-- [src/YAQ.jl](src/YAQ.jl) — Module entry point (`YAQ`)
-- [src/queue.jl](src/queue.jl) — Queue implementation
-- [runtests.jl](runtests.jl) — Unit test suite
+- [src/YAQ.jl](julia_orig/src/YAQ.jl) — Module entry point (`YAQ`)
+- [src/queue.jl](julia_orig/src/queue.jl) — Queue implementation
+- [runtests.jl](julia_orig/runtests.jl) — Unit test suite
 
 ## Running Tests
 

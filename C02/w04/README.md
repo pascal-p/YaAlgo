@@ -42,7 +42,7 @@ Week 4 focuses on **Hash Tables**, **Universal Hashing**, space-efficient probab
 
 - **Assignment Spec**: [12-2-sum/README.md](../../Assignments/12-2-sum/README.md)
 - **Existing Julia Implementation**:
-  - Graded PA: [2-sum.jl](../../Assignments/12-2-sum/2-sum.jl), [2-sum-htable.jl](../../Assignments/12-2-sum/2-sum-htable.jl) | Tests: [runtests.jl](../../Assignments/12-2-sum/runtests.jl), [2-sum-htable_tests.jl](../../Assignments/12-2-sum/2-sum-htable_tests.jl)
+  - Graded PA: [2-sum.jl](../../Assignments/12-2-sum/julia_orig/2-sum.jl), [2-sum-htable.jl](../../Assignments/12-2-sum/julia_orig/2-sum-htable.jl) | Tests: [runtests.jl](../../Assignments/12-2-sum/julia_orig/runtests.jl), [2-sum-htable_tests.jl](../../Assignments/12-2-sum/julia_orig/2-sum-htable_tests.jl)
   - Supporting Modules: [11-htable](../../Assignments/11-htable/README.md) (`YAHT`), [11-queue](../../Assignments/11-queue/README.md) (`YAQ`), [11-sllist](../../Assignments/11-sllist/README.md) (`YASLL`)
 
 ### 3.1 Problem Specification

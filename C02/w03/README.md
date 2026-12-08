@@ -42,8 +42,8 @@ Week 3 explores priority queues (**Binary Heaps**) and dynamic sorted containers
 
 - **Assignment Specs**: [08-median-maintenance-heap/README.md](../../Assignments/08-median-maintenance-heap/README.md) | [10-median-maintenance-bst/README.md](../../Assignments/10-median-maintenance-bst/README.md)
 - **Existing Julia Implementation**:
-  - Dual-Heap PA: [median_maint.jl](../../Assignments/08-median-maintenance-heap/median_maint.jl), [runtests.jl](../../Assignments/08-median-maintenance-heap/runtests.jl)
-  - BST PA: [median_maint.jl](../../Assignments/10-median-maintenance-bst/median_maint.jl), [runtests.jl](../../Assignments/10-median-maintenance-bst/runtests.jl)
+  - Dual-Heap PA: [median_maint.jl](../../Assignments/08-median-maintenance-heap/julia_orig/median_maint.jl), [runtests.jl](../../Assignments/08-median-maintenance-heap/julia_orig/runtests.jl)
+  - BST PA: [median_maint.jl](../../Assignments/10-median-maintenance-bst/julia_orig/median_maint.jl), [runtests.jl](../../Assignments/10-median-maintenance-bst/julia_orig/runtests.jl)
   - Supporting Modules: [08-heap](../../Assignments/08-heap/README.md) (`YAH`), [08-heap-sort](../../Assignments/08-heap-sort/README.md), [09-bst](../../Assignments/09-bst/README.md) (`YAB`)
 
 ### 3.1 Problem Specification

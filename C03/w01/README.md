@@ -49,8 +49,8 @@ Week 1 introduces the **Greedy Algorithm design paradigm**, proves optimality fo
 
 - **Assignment Specs**: [13-1-greedy-alg_scheduling/README.md](../../Assignments/13-1-greedy-alg_scheduling/README.md) | [13-2-greedy-prim_mst/README.md](../../Assignments/13-2-greedy-prim_mst/README.md)
 - **Existing Julia Implementation**:
-  - Job Scheduling: [job-scheduler.jl](../../Assignments/13-1-greedy-alg_scheduling/job-scheduler.jl), [runtests.jl](../../Assignments/13-1-greedy-alg_scheduling/runtests.jl), [runtests-challenge-job-scheduling.jl](../../Assignments/13-1-greedy-alg_scheduling/runtests-challenge-job-scheduling.jl)
-  - Prim's MST: [ug_prim.jl](../../Assignments/13-2-greedy-prim_mst/ug_prim.jl), [ug_prim_pq.jl](../../Assignments/13-2-greedy-prim_mst/ug_prim_pq.jl), [runtests_prim_heap.jl](../../Assignments/13-2-greedy-prim_mst/runtests_prim_heap.jl), [runtests_prim_pq.jl](../../Assignments/13-2-greedy-prim_mst/runtests_prim_pq.jl), [runtests_prim_vanilla.jl](../../Assignments/13-2-greedy-prim_mst/runtests_prim_vanilla.jl)
+  - Job Scheduling: [job-scheduler.jl](../../Assignments/13-1-greedy-alg_scheduling/julia_orig/job-scheduler.jl), [runtests.jl](../../Assignments/13-1-greedy-alg_scheduling/julia_orig/runtests.jl), [runtests-challenge-job-scheduling.jl](../../Assignments/13-1-greedy-alg_scheduling/julia_orig/runtests-challenge-job-scheduling.jl)
+  - Prim's MST: [ug_prim.jl](../../Assignments/13-2-greedy-prim_mst/julia_orig/ug_prim.jl), [ug_prim_pq.jl](../../Assignments/13-2-greedy-prim_mst/julia_orig/ug_prim_pq.jl), [runtests_prim_heap.jl](../../Assignments/13-2-greedy-prim_mst/julia_orig/runtests_prim_heap.jl), [runtests_prim_pq.jl](../../Assignments/13-2-greedy-prim_mst/julia_orig/runtests_prim_pq.jl), [runtests_prim_vanilla.jl](../../Assignments/13-2-greedy-prim_mst/julia_orig/runtests_prim_vanilla.jl)
   - Supporting Module: [13-0-ungraph](../../Assignments/13-0-ungraph/README.md) (`YAUG`)
 
 ### 3.1 Problem 1 & 2: Greedy Job Scheduling

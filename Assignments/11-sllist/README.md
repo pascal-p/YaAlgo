@@ -10,9 +10,9 @@ Custom Singly Linked List (`YASLL`) implementation in Julia providing $O(1)$ hea
 
 ## Files
 
-- [src/YASLL.jl](src/YASLL.jl) — Module entry point (`YASLL`)
-- [src/sllist.jl](src/sllist.jl) — Singly linked list implementation
-- [runtests.jl](runtests.jl) — Unit test suite
+- [src/YASLL.jl](julia_orig/src/YASLL.jl) — Module entry point (`YASLL`)
+- [src/sllist.jl](julia_orig/src/sllist.jl) — Singly linked list implementation
+- [runtests.jl](julia_orig/runtests.jl) — Unit test suite
 
 ## Running Tests
 

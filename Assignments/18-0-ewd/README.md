@@ -13,11 +13,11 @@ Custom Edge-Weighted Directed Graph (`YA_EWD`) library in Julia supporting negat
 
 ## Files
 
-- [src/YA_EWD.jl](src/YA_EWD.jl) — Module entry point (`YA_EWD`)
-- [src/abstract_edge_weighted_di_graph.jl](src/abstract_edge_weighted_di_graph.jl) — Abstract graph interface
-- [src/edge_weighted_di_graph.jl](src/edge_weighted_di_graph.jl) — Standard edge-weighted digraph
-- [src/ext_edge_weighted_di_graph.jl](src/ext_edge_weighted_di_graph.jl) — Extended edge-weighted digraph
-- [runtests.jl](runtests.jl) — Unit test suite
+- [src/YA_EWD.jl](julia_orig/src/YA_EWD.jl) — Module entry point (`YA_EWD`)
+- [src/abstract_edge_weighted_di_graph.jl](julia_orig/src/abstract_edge_weighted_di_graph.jl) — Abstract graph interface
+- [src/edge_weighted_di_graph.jl](julia_orig/src/edge_weighted_di_graph.jl) — Standard edge-weighted digraph
+- [src/ext_edge_weighted_di_graph.jl](julia_orig/src/ext_edge_weighted_di_graph.jl) — Extended edge-weighted digraph
+- [runtests.jl](julia_orig/runtests.jl) — Unit test suite
 
 ## Running Tests
 

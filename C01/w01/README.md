@@ -51,8 +51,8 @@ Week 1 establishes the foundations of algorithm analysis (Big-$`O`$, Big-$`\Omeg
 
 - **Assignment Spec**: [01-karatsuba-int-mult/README.md](../../Assignments/01-karatsuba-int-mult/README.md)
 - **Existing Julia Implementation**:
-  - Graded PA: [karatsuba-int-mult.jl](../../Assignments/01-karatsuba-int-mult/karatsuba-int-mult.jl) | Tests: [runtests.jl](../../Assignments/01-karatsuba-int-mult/runtests.jl)
-  - Companion Module: [01-merge-sort/README.md](../../Assignments/01-merge-sort/README.md) ([mergesort.jl](../../Assignments/01-merge-sort/mergesort.jl), [runtests.jl](../../Assignments/01-merge-sort/runtests.jl), [runtests_with-dups.jl](../../Assignments/01-merge-sort/runtests_with-dups.jl))
+  - Graded PA: [karatsuba-int-mult.jl](../../Assignments/01-karatsuba-int-mult/julia_orig/karatsuba-int-mult.jl) | Tests: [runtests.jl](../../Assignments/01-karatsuba-int-mult/julia_orig/runtests.jl)
+  - Companion Module: [01-merge-sort/README.md](../../Assignments/01-merge-sort/README.md) ([mergesort.jl](../../Assignments/01-merge-sort/julia_orig/mergesort.jl), [runtests.jl](../../Assignments/01-merge-sort/julia_orig/runtests.jl), [runtests_with-dups.jl](../../Assignments/01-merge-sort/julia_orig/runtests_with-dups.jl))
 
 ### 3.1 Problem Specification
 Implement the Karatsuba divide-and-conquer integer multiplication algorithm and compute the product of the following two 64-digit positive integers:

@@ -10,9 +10,9 @@ Custom separate-chaining Hash Table (`YAHT`) implementation in Julia built on to
 
 ## Files
 
-- [src/YAHT.jl](src/YAHT.jl) — Module entry point (`YAHT`)
-- [src/htable.jl](src/htable.jl) — Hash table implementation
-- [runtests.jl](runtests.jl) — Unit test suite
+- [src/YAHT.jl](julia_orig/src/YAHT.jl) — Module entry point (`YAHT`)
+- [src/htable.jl](julia_orig/src/htable.jl) — Hash table implementation
+- [runtests.jl](julia_orig/runtests.jl) — Unit test suite
 
 ## Running Tests
 

@@ -43,8 +43,8 @@ Week 4 investigates **Local Search** algorithms (Maximum Cut), solves the **2-SA
 
 - **Assignment Specs**: [21-1-2-sat/README.md](../../Assignments/21-1-2-sat/README.md) | [21-2-2-sat/README.md](../../Assignments/21-2-2-sat/README.md)
 - **Existing Julia Implementation**:
-  - SCC Approach: [scc_2sat.jl](../../Assignments/21-1-2-sat/scc_2sat.jl), [runtests.jl](../../Assignments/21-1-2-sat/runtests.jl), [runtests_challenges.jl](../../Assignments/21-1-2-sat/runtests_challenges.jl)
-  - Local Search Approach: [ls_2sat.jl](../../Assignments/21-2-2-sat/ls_2sat.jl), [runtests.jl](../../Assignments/21-2-2-sat/runtests.jl), [runtests_challenges.jl](../../Assignments/21-2-2-sat/runtests_challenges.jl)
+  - SCC Approach: [scc_2sat.jl](../../Assignments/21-1-2-sat/julia_orig/scc_2sat.jl), [runtests.jl](../../Assignments/21-1-2-sat/julia_orig/runtests.jl), [runtests_challenges.jl](../../Assignments/21-1-2-sat/julia_orig/runtests_challenges.jl)
+  - Local Search Approach: [ls_2sat.jl](../../Assignments/21-2-2-sat/julia_orig/ls_2sat.jl), [runtests.jl](../../Assignments/21-2-2-sat/julia_orig/runtests.jl), [runtests_challenges.jl](../../Assignments/21-2-2-sat/julia_orig/runtests_challenges.jl)
 
 ### 3.1 Problem Specification
 Download 6 benchmark instances of 2-SAT:

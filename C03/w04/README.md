@@ -43,8 +43,8 @@ Week 4 investigates three classical Dynamic Programming algorithms: the **0/1 Kn
 
 - **Assignment Spec**: [16-1-dp-knapsack/README.md](../../Assignments/16-1-dp-knapsack/README.md)
 - **Existing Julia Implementation**:
-  - Graded PA: [knapsack_dp.jl](../../Assignments/16-1-dp-knapsack/knapsack_dp.jl) | Tests: [runtests.jl](../../Assignments/16-1-dp-knapsack/runtests.jl), [runtest_challenges.jl](../../Assignments/16-1-dp-knapsack/runtest_challenges.jl), [runtests_perf.jl](../../Assignments/16-1-dp-knapsack/runtests_perf.jl)
-  - Companion Modules: [16-2-dp-seq-align](../../Assignments/16-2-dp-seq-align/README.md) ([nw_dp.jl](../../Assignments/16-2-dp-seq-align/nw_dp.jl)), [17-dp-opt-bst](../../Assignments/17-dp-opt-bst/README.md) ([opt_bst_dp.jl](../../Assignments/17-dp-opt-bst/opt_bst_dp.jl))
+  - Graded PA: [knapsack_dp.jl](../../Assignments/16-1-dp-knapsack/julia_orig/knapsack_dp.jl) | Tests: [runtests.jl](../../Assignments/16-1-dp-knapsack/julia_orig/runtests.jl), [runtest_challenges.jl](../../Assignments/16-1-dp-knapsack/julia_orig/runtest_challenges.jl), [runtests_perf.jl](../../Assignments/16-1-dp-knapsack/julia_orig/runtests_perf.jl)
+  - Companion Modules: [16-2-dp-seq-align](../../Assignments/16-2-dp-seq-align/README.md) ([nw_dp.jl](../../Assignments/16-2-dp-seq-align/julia_orig/nw_dp.jl)), [17-dp-opt-bst](../../Assignments/17-dp-opt-bst/README.md) ([opt_bst_dp.jl](../../Assignments/17-dp-opt-bst/julia_orig/opt_bst_dp.jl))
 
 ### 3.1 Problem 1: Small Knapsack
 Download `knapsack_description.txt` / `knapsack1.txt`:

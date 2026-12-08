@@ -41,8 +41,8 @@ Week 1 introduces fundamental graph search primitives (BFS and DFS) and culminat
 
 - **Assignment Spec**: [06-digraph-scc/README.md](../../Assignments/06-digraph-scc/README.md)
 - **Existing Julia Implementation**:
-  - Core Module (`YAG_SCC`): [di_graph_scc.jl](../../Assignments/06-digraph-scc/di_graph_scc.jl), [src/YAG_SCC.jl](../../Assignments/06-digraph-scc/src/YAG_SCC.jl), [src/di_graph.jl](../../Assignments/06-digraph-scc/src/di_graph.jl), [src/di_dfs.jl](../../Assignments/06-digraph-scc/src/di_dfs.jl), [src/di_dfo.jl](../../Assignments/06-digraph-scc/src/di_dfo.jl), [src/di_scc.jl](../../Assignments/06-digraph-scc/src/di_scc.jl)
-  - Tests: [runtests.jl](../../Assignments/06-digraph-scc/runtests.jl), [runtest_challenge.jl](../../Assignments/06-digraph-scc/runtest_challenge.jl)
+  - Core Module (`YAG_SCC`): [di_graph_scc.jl](../../Assignments/06-digraph-scc/julia_orig/di_graph_scc.jl), [src/YAG_SCC.jl](../../Assignments/06-digraph-scc/julia_orig/src/YAG_SCC.jl), [src/di_graph.jl](../../Assignments/06-digraph-scc/julia_orig/src/di_graph.jl), [src/di_dfs.jl](../../Assignments/06-digraph-scc/julia_orig/src/di_dfs.jl), [src/di_dfo.jl](../../Assignments/06-digraph-scc/julia_orig/src/di_dfo.jl), [src/di_scc.jl](../../Assignments/06-digraph-scc/julia_orig/src/di_scc.jl)
+  - Tests: [runtests.jl](../../Assignments/06-digraph-scc/julia_orig/runtests.jl), [runtest_challenge.jl](../../Assignments/06-digraph-scc/julia_orig/runtest_challenge.jl)
 
 ### 3.1 Problem Specification
 Download `SCC.txt`, which contains the edges of a massive directed graph:

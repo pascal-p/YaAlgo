@@ -10,11 +10,11 @@ Custom Undirected Graph (`YAUG`) library in Julia supporting adjacency-list repr
 
 ## Files
 
-- [src/YAUG.jl](src/YAUG.jl) — Module entry point (`YAUG`)
-- [src/un_graph.jl](src/un_graph.jl) — Undirected graph representation
-- [src/un_bfs.jl](src/un_bfs.jl) — Breadth-First Search
-- [src/un_cc.jl](src/un_cc.jl) — Connected Components
-- [runtests.jl](runtests.jl), [runtests_uncc.jl](runtests_uncc.jl) — Unit test suites
+- [src/YAUG.jl](julia_orig/src/YAUG.jl) — Module entry point (`YAUG`)
+- [src/un_graph.jl](julia_orig/src/un_graph.jl) — Undirected graph representation
+- [src/un_bfs.jl](julia_orig/src/un_bfs.jl) — Breadth-First Search
+- [src/un_cc.jl](julia_orig/src/un_cc.jl) — Connected Components
+- [runtests.jl](julia_orig/runtests.jl), [runtests_uncc.jl](julia_orig/runtests_uncc.jl) — Unit test suites
 
 ## Running Tests
 

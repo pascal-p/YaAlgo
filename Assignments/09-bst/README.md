@@ -10,10 +10,10 @@ Custom Binary Search Tree (`YAB`) implementation in Julia supporting ordered sym
 
 ## Files
 
-- [lib/YAB.jl](lib/YAB.jl) — Module entry point (`YAB`)
-- [lib/tnode.jl](lib/tnode.jl) — Tree node representation
-- [lib/bst.jl](lib/bst.jl) — Core BST operations (insert, search, min/max, traversal, delete, order statistics)
-- [runtests.jl](runtests.jl) — Unit test suite
+- [lib/YAB.jl](julia_orig/lib/YAB.jl) — Module entry point (`YAB`)
+- [lib/tnode.jl](julia_orig/lib/tnode.jl) — Tree node representation
+- [lib/bst.jl](julia_orig/lib/bst.jl) — Core BST operations (insert, search, min/max, traversal, delete, order statistics)
+- [runtests.jl](julia_orig/runtests.jl) — Unit test suite
 
 ## Running Tests
 

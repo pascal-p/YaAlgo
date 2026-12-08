@@ -43,8 +43,8 @@ Week 3 explores **Huffman Coding** (the definitive greedy algorithm for optimal 
 
 - **Assignment Specs**: [15-1-greedy-huffman-coding/README.md](../../Assignments/15-1-greedy-huffman-coding/README.md) | [15-2-dp-max-weight/README.md](../../Assignments/15-2-dp-max-weight/README.md)
 - **Existing Julia Implementation**:
-  - Huffman Coding: [huffman_coding_heap.jl](../../Assignments/15-1-greedy-huffman-coding/huffman_coding_heap.jl), [huffman_coding_sort_qs.jl](../../Assignments/15-1-greedy-huffman-coding/huffman_coding_sort_qs.jl), [src/YATRIE.jl](../../Assignments/15-1-greedy-huffman-coding/src/YATRIE.jl), [src/YARX.jl](../../Assignments/15-1-greedy-huffman-coding/src/YARX.jl)
-  - Path MWIS: [mwis_dp.jl](../../Assignments/15-2-dp-max-weight/mwis_dp.jl), [runtests.jl](../../Assignments/15-2-dp-max-weight/runtests.jl)
+  - Huffman Coding: [huffman_coding_heap.jl](../../Assignments/15-1-greedy-huffman-coding/julia_orig/huffman_coding_heap.jl), [huffman_coding_sort_qs.jl](../../Assignments/15-1-greedy-huffman-coding/julia_orig/huffman_coding_sort_qs.jl), [src/YATRIE.jl](../../Assignments/15-1-greedy-huffman-coding/julia_orig/src/YATRIE.jl), [src/YARX.jl](../../Assignments/15-1-greedy-huffman-coding/julia_orig/src/YARX.jl)
+  - Path MWIS: [mwis_dp.jl](../../Assignments/15-2-dp-max-weight/julia_orig/mwis_dp.jl), [runtests.jl](../../Assignments/15-2-dp-max-weight/julia_orig/runtests.jl)
 
 ### 3.1 Problem 1 & 2: Huffman Coding
 Download `huffman.txt`, which contains 1,000 alphabet symbols with their associated weights (frequencies).
