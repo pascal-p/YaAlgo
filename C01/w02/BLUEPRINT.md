@@ -22,48 +22,45 @@ export count_inversions
 function count_inversions(arr::Vector{Int})::Int64
     a = copy(arr)
     aux = similar(a)
-    return sort_and_count!(a, aux, 1, length(a))
+    sort_and_count!(a, aux, 1, length(a))
 end
 
 function sort_and_count!(a::Vector{Int}, aux::Vector{Int}, lo::Int, hi::Int)::Int64
-    if lo >= hi
-        return 0
-    end
+    lo ≥ hi && return Int64(0)
     mid = lo + (hi - lo) ÷ 2
     left_inv = sort_and_count!(a, aux, lo, mid)
     right_inv = sort_and_count!(a, aux, mid + 1, hi)
     split_inv = merge_and_count!(a, aux, lo, mid, hi)
-    return left_inv + right_inv + split_inv
+    left_inv + right_inv + split_inv
 end
 
 function merge_and_count!(a::Vector{Int}, aux::Vector{Int}, lo::Int, mid::Int, hi::Int)::Int64
-    # Copy slice to aux
-    @inbounds for k in lo:hi
-        aux[k] = a[k]
+    @inbounds for kx ∈ lo:hi
+        aux[kx] = a[kx]
     end
 
     inv_count = Int64(0)
-    i = lo
-    j = mid + 1
+    ix = lo
+    jx = mid + 1
 
-    @inbounds for k in lo:hi
-        if i > mid
-            a[k] = aux[j]
-            j += 1
-        elseif j > hi
-            a[k] = aux[i]
-            i += 1
-        elseif aux[i] <= aux[j]
-            a[k] = aux[i]
-            i += 1
+    @inbounds for kx ∈ lo:hi
+        if ix > mid
+            a[kx] = aux[jx]
+            jx += 1
+        elseif jx > hi
+            a[kx] = aux[ix]
+            ix += 1
+        elseif aux[ix] ≤ aux[jx]
+            a[kx] = aux[ix]
+            ix += 1
         else
-            a[k] = aux[j]
-            # Key step: aux[j] is smaller than all remaining elements in left half aux[i..mid]
-            inv_count += (mid - i + 1)
-            j += 1
+            a[kx] = aux[jx]
+            # Key step: aux[jx] is smaller than all remaining elements in left half aux[ix..mid]
+            inv_count += (mid - ix + 1)
+            jx += 1
         end
     end
-    return inv_count
+    inv_count
 end
 
 end # module

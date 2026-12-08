@@ -28,29 +28,25 @@ function bellman_ford_potentials(n::Int, edges::Vector{Edge})::Union{Vector{Int}
     dist = zeros(Int, n + 1) # potentials p(v), initialized to 0 for dummy source 0
     updated = false
 
-    for iter in 1:n
+    for _ ∈ 1:n
         updated = false
-        for e in edges
+        for e ∈ edges
             if dist[e.u] + e.cost < dist[e.v]
                 dist[e.v] = dist[e.u] + e.cost
                 updated = true
             end
         end
-        if !updated
-            break
-        end
+        !updated && break
     end
 
     # Negative cycle check on (n+1)-th iteration
     if updated
-        for e in edges
-            if dist[e.u] + e.cost < dist[e.v]
-                return nothing # Negative cycle detected
-            end
+        for e ∈ edges
+            dist[e.u] + e.cost < dist[e.v] && return nothing # Negative cycle detected
         end
     end
 
-    return dist
+    dist
 end
 
 function dijkstra_reweighted(n::Int, adj::Vector{Vector{Tuple{Int, Int}}}, s::Int)::Vector{Int}
@@ -63,45 +59,38 @@ function dijkstra_reweighted(n::Int, adj::Vector{Vector{Tuple{Int, Int}}}, s::In
         d, u = popfirst!(pq)
         d > dist[u] && continue
 
-        for (v, weight) in adj[u]
+        for (v, weight) ∈ adj[u]
             if dist[u] + weight < dist[v]
                 dist[v] = dist[u] + weight
                 push!(pq, (dist[v], v))
             end
         end
     end
-    return dist
+    dist
 end
 
 function solve_apsp(n::Int, edges::Vector{Edge})::Union{Int, Nothing}
-    # Step 1: Compute potentials via Bellman-Ford
     potentials = bellman_ford_potentials(n, edges)
-    if potentials === nothing
-        return nothing # Negative cycle exists
-    end
+    isnothing(potentials) && return nothing
 
-    # Step 2: Build reweighted adjacency lists
-    adj = [Tuple{Int, Int}[] for _ in 1:n]
-    for e in edges
+    adj = [Tuple{Int, Int}[] for _ ∈ 1:n]
+    for e ∈ edges
         c_prime = e.cost + potentials[e.u] - potentials[e.v]
         push!(adj[e.u], (e.v, c_prime))
     end
 
-    # Step 3: Run Dijkstra from each vertex
     global_min = typemax(Int)
-    for s in 1:n
+    for s ∈ 1:n
         d_prime = dijkstra_reweighted(n, adj, s)
-        for v in 1:n
+        for v ∈ 1:n
             if s != v && d_prime[v] < typemax(Int) ÷ 4
                 true_dist = d_prime[v] - potentials[s] + potentials[v]
-                if true_dist < global_min
-                    global_min = true_dist
-                end
+                true_dist < global_min && (global_min = true_dist)
             end
         end
     end
 
-    return global_min
+    global_min
 end
 
 end # module

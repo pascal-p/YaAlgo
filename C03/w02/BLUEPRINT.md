@@ -24,31 +24,27 @@ mutable struct UnionFind
     rank::Vector{Int}
     count::Int
 
-    function UnionFind(n::Int)
-        new(collect(1:n), zeros(Int, n), n)
-    end
+    UnionFind(n::Int) = new(collect(1:n), zeros(Int, n), n)
 end
 
-function find_root!(uf::UnionFind, i::Int)::Int
-    root = i
+function find_root!(uf::UnionFind, ix::Int)::Int
+    root = ix
     while root != uf.parent[root]
         root = uf.parent[root]
     end
-    curr = i
+    curr = ix
     while curr != root
         nxt = uf.parent[curr]
         uf.parent[curr] = root
         curr = nxt
     end
-    return root
+    root
 end
 
 function union!(uf::UnionFind, p::Int, q::Int)::Bool
     root_p = find_root!(uf, p)
     root_q = find_root!(uf, q)
-    if root_p == root_q
-        return false
-    end
+    root_p == root_q && return false
     if uf.rank[root_p] < uf.rank[root_q]
         uf.parent[root_p] = root_q
     elseif uf.rank[root_p] > uf.rank[root_q]
@@ -58,23 +54,20 @@ function union!(uf::UnionFind, p::Int, q::Int)::Bool
         uf.rank[root_p] += 1
     end
     uf.count -= 1
-    return true
+    true
 end
 
 function solve_kruskal_clustering(n::Int, edges::Vector{Tuple{Int, Int, Int}}, target_k::Int)::Int
-    # edges: (cost, u, v) sorted ascending
     sort!(edges, by = first)
     uf = UnionFind(n)
 
-    for (cost, u, v) in edges
+    for (cost, u, v) ∈ edges
         if find_root!(uf, u) != find_root!(uf, v)
-            if uf.count == target_k
-                return cost # The spacing is the cost of this next crossing edge
-            end
+            uf.count == target_k && return cost # Spacing is the next crossing edge
             union!(uf, u, v)
         end
     end
-    return 0
+    0
 end
 
 function solve_hamming_clustering(nodes::Vector{UInt32}, n_bits::Int = 24)::Int
@@ -83,36 +76,29 @@ function solve_hamming_clustering(nodes::Vector{UInt32}, n_bits::Int = 24)::Int
     code_map = Dict{UInt32, Int}()
 
     # Merge identical nodes
-    for (i, code) in enumerate(nodes)
+    for (ix, code) ∈ enumerate(nodes)
         if haskey(code_map, code)
-            union!(uf, i, code_map[code])
+            union!(uf, ix, code_map[code])
         else
-            code_map[code] = i
+            code_map[code] = ix
         end
     end
 
     # Precompute masks for distance 1 and 2
-    masks = UInt32[]
-    for i in 0:(n_bits - 1)
-        push!(masks, UInt32(1) << i)
-    end
-    for i in 0:(n_bits - 1)
-        for j in (i + 1):(n_bits - 1)
-            push!(masks, (UInt32(1) << i) | (UInt32(1) << j))
-        end
+    masks = UInt32[UInt32(1) << ix for ix ∈ 0:(n_bits - 1)]
+    for ix ∈ 0:(n_bits - 1), jx ∈ (ix + 1):(n_bits - 1)
+        push!(masks, (UInt32(1) << ix) | (UInt32(1) << jx))
     end
 
     # Union all distance 1 and 2 pairs
-    for (i, code) in enumerate(nodes)
-        for mask in masks
+    for (ix, code) ∈ enumerate(nodes)
+        for mask ∈ masks
             neighbor = xor(code, mask)
-            if haskey(code_map, neighbor)
-                union!(uf, i, code_map[neighbor])
-            end
+            haskey(code_map, neighbor) && union!(uf, ix, code_map[neighbor])
         end
     end
 
-    return uf.count
+    uf.count
 end
 
 end # module

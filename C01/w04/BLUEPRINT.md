@@ -17,39 +17,35 @@
 ```julia
 module KargerMinCut
 
-export karger_min_cut, run_karger_trials
+export karger_single_trial, run_karger_trials
 
 mutable struct DisjointSet
     parent::Vector{Int}
     rank::Vector{Int}
     count::Int
 
-    function DisjointSet(n::Int)
-        new(collect(1:n), zeros(Int, n), n)
-    end
+    DisjointSet(n::Int) = new(collect(1:n), zeros(Int, n), n)
 end
 
-function find_root!(ds::DisjointSet, i::Int)::Int
-    root = i
+function find_root!(ds::DisjointSet, ix::Int)::Int
+    root = ix
     while root != ds.parent[root]
         root = ds.parent[root]
     end
     # Path compression
-    curr = i
+    curr = ix
     while curr != root
         nxt = ds.parent[curr]
         ds.parent[curr] = root
         curr = nxt
     end
-    return root
+    root
 end
 
 function union!(ds::DisjointSet, p::Int, q::Int)::Bool
     root_p = find_root!(ds, p)
     root_q = find_root!(ds, q)
-    if root_p == root_q
-        return false
-    end
+    root_p == root_q && return false
     if ds.rank[root_p] < ds.rank[root_q]
         ds.parent[root_p] = root_q
     elseif ds.rank[root_p] > ds.rank[root_q]
@@ -59,7 +55,7 @@ function union!(ds::DisjointSet, p::Int, q::Int)::Bool
         ds.rank[root_p] += 1
     end
     ds.count -= 1
-    return true
+    true
 end
 
 function karger_single_trial(n_vertices::Int, edges::Vector{Tuple{Int, Int}})::Int
@@ -68,30 +64,25 @@ function karger_single_trial(n_vertices::Int, edges::Vector{Tuple{Int, Int}})::I
 
     # Random contraction until exactly 2 components remain
     while ds.count > 2
-        edge_idx = rand(1:m)
-        u, v = edges[edge_idx]
+        u, v = edges[rand(1:m)]
         union!(ds, u, v)
     end
 
     # Count cut edges crossing the two remaining super-nodes
     cut_size = 0
-    @inbounds for (u, v) in edges
-        if find_root!(ds, u) != find_root!(ds, v)
-            cut_size += 1
-        end
+    @inbounds for (u, v) ∈ edges
+        find_root!(ds, u) != find_root!(ds, v) && (cut_size += 1)
     end
-    return cut_size
+    cut_size
 end
 
 function run_karger_trials(n_vertices::Int, edges::Vector{Tuple{Int, Int}}, trials::Int)::Int
     min_cut = typemax(Int)
-    for _ in 1:trials
+    for _ ∈ 1:trials
         cut = karger_single_trial(n_vertices, edges)
-        if cut < min_cut
-            min_cut = cut
-        end
+        cut < min_cut && (min_cut = cut)
     end
-    return min_cut
+    min_cut
 end
 
 end # module

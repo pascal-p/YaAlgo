@@ -23,14 +23,13 @@ export PivotRule, First, Last, Median3, quicksort_count!
 
 function median3_index(a::AbstractVector{Int}, l::Int, r::Int)::Int
     m = l + (r - l) ÷ 2
-    # Elements: a[l], a[m], a[r]
     vl, vm, vr = a[l], a[m], a[r]
-    if (vl <= vm && vm <= vr) || (vr <= vm && vm <= vl)
-        return m
-    elseif (vm <= vl && vl <= vr) || (vr <= vl && vl <= vm)
-        return l
+    if (vl ≤ vm ≤ vr) || (vr ≤ vm ≤ vl)
+        m
+    elseif (vm ≤ vl ≤ vr) || (vr ≤ vl ≤ vm)
+        l
     else
-        return r
+        r
     end
 end
 
@@ -49,22 +48,20 @@ end
 
 function partition!(a::AbstractVector{Int}, l::Int, r::Int)::Int
     pivot = a[l]
-    i = l + 1
-    @inbounds for j in l+1:r
-        if a[j] < pivot
-            a[i], a[j] = a[j], a[i]
-            i += 1
+    ix = l + 1
+    @inbounds for jx ∈ (l + 1):r
+        if a[jx] < pivot
+            a[ix], a[jx] = a[jx], a[ix]
+            ix += 1
         end
     end
     # Put pivot in its final sorted position
-    a[l], a[i - 1] = a[i - 1], a[l]
-    return i - 1
+    a[l], a[ix - 1] = a[ix - 1], a[l]
+    ix - 1
 end
 
 function quicksort_count!(a::AbstractVector{Int}, l::Int, r::Int, rule::PivotRule)::Int64
-    if l >= r
-        return 0
-    end
+    l ≥ r && return Int64(0)
 
     # Comparison count rule: m - 1 comparisons added for subarray of length m
     comp_count = Int64(r - l)
@@ -74,13 +71,11 @@ function quicksort_count!(a::AbstractVector{Int}, l::Int, r::Int, rule::PivotRul
 
     comp_count += quicksort_count!(a, l, pivot_pos - 1, rule)
     comp_count += quicksort_count!(a, pivot_pos + 1, r, rule)
-
-    return comp_count
+    comp_count
 end
 
-function quicksort_count!(a::AbstractVector{Int}, rule::PivotRule)::Int64
-    return quicksort_count!(a, 1, length(a), rule)
-end
+quicksort_count!(a::AbstractVector{Int}, rule::PivotRule)::Int64 =
+    quicksort_count!(a, 1, length(a), rule)
 
 end # module
 ```

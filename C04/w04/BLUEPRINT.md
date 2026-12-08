@@ -19,23 +19,18 @@ module TwoSatSolver
 
 export solve_2sat
 
-function literal_to_node(lit::Int)::Int32
-    # lit > 0 => 2 * lit - 1
-    # lit < 0 => 2 * (-lit)
-    return lit > 0 ? Int32(2 * lit - 1) : Int32(2 * (-lit))
-end
+# lit > 0 => 2 * lit - 1; lit < 0 => 2 * (-lit)
+literal_to_node(lit::Int)::Int32 = lit > 0 ? Int32(2 * lit - 1) : Int32(2 * (-lit))
 
-function negate_node(u::Int32)::Int32
-    return isodd(u) ? u + Int32(1) : u - Int32(1)
-end
+negate_node(u::Int32)::Int32 = isodd(u) ? u + Int32(1) : u - Int32(1)
 
 function solve_2sat(n_vars::Int, clauses::Vector{Tuple{Int, Int}})::Bool
     n_nodes = 2 * n_vars
-    adj = [Int32[] for _ in 1:n_nodes]
-    adj_rev = [Int32[] for _ in 1:n_nodes]
+    adj = [Int32[] for _ ∈ 1:n_nodes]
+    adj_rev = [Int32[] for _ ∈ 1:n_nodes]
 
     # Build implication edges: (a or b) <=> (~a => b) and (~b => a)
-    for (lit1, lit2) in clauses
+    for (lit1, lit2) ∈ clauses
         u = literal_to_node(lit1)
         v = literal_to_node(lit2)
         not_u = negate_node(u)
@@ -54,14 +49,14 @@ function solve_2sat(n_vars::Int, clauses::Vector{Tuple{Int, Int}})::Bool
     t = 0
     stack = Int32[]
 
-    for i in n_nodes:-1:1
-        visited[i] && continue
-        push!(stack, Int32(i))
-        visited[i] = true
+    for ix ∈ n_nodes:-1:1
+        visited[ix] && continue
+        push!(stack, Int32(ix))
+        visited[ix] = true
         while !isempty(stack)
             curr = stack[end]
             unvisited_found = false
-            for neighbor in adj_rev[curr]
+            for neighbor ∈ adj_rev[curr]
                 if !visited[neighbor]
                     visited[neighbor] = true
                     push!(stack, neighbor)
@@ -82,8 +77,8 @@ function solve_2sat(n_vars::Int, clauses::Vector{Tuple{Int, Int}})::Bool
     scc_id = zeros(Int32, n_nodes)
     current_scc = Int32(0)
 
-    for i in n_nodes:-1:1
-        start = order[i]
+    for ix ∈ n_nodes:-1:1
+        start = order[ix]
         visited[start] && continue
         current_scc += 1
         push!(stack, start)
@@ -91,7 +86,7 @@ function solve_2sat(n_vars::Int, clauses::Vector{Tuple{Int, Int}})::Bool
         while !isempty(stack)
             curr = pop!(stack)
             scc_id[curr] = current_scc
-            for neighbor in adj[curr]
+            for neighbor ∈ adj[curr]
                 if !visited[neighbor]
                     visited[neighbor] = true
                     push!(stack, neighbor)
@@ -100,16 +95,14 @@ function solve_2sat(n_vars::Int, clauses::Vector{Tuple{Int, Int}})::Bool
         end
     end
 
-    # Satisfiability Check: scc(x) != scc(~x)
-    for var in 1:n_vars
+    # Satisfiability check: scc(x) != scc(~x)
+    for var ∈ 1:n_vars
         pos_node = Int32(2 * var - 1)
         neg_node = Int32(2 * var)
-        if scc_id[pos_node] == scc_id[neg_node]
-            return false # Contradiction: x and ~x in same SCC
-        end
+        scc_id[pos_node] == scc_id[neg_node] && return false
     end
 
-    return true
+    true
 end
 
 end # module

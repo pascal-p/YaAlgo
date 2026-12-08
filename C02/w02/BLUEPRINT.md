@@ -24,27 +24,22 @@ function dijkstra(n::Int, adj::Vector{Vector{Tuple{Int, Int}}}, source::Int)::Ve
     dist[source] = 0
 
     # Heap contains pairs: (distance, vertex)
-    # Julia Base heap operations on Vector with custom order
     pq = [(0, source)]
 
     while !isempty(pq)
-        # Pop min element
-        sort!(pq, by = first) # or use Base.Collections / DataStructures.PriorityQueue
+        # Pop min element (sketch: replace with binary heap / PriorityQueue in full implementation)
+        sort!(pq, by = first)
         d, u = popfirst!(pq)
+        d > dist[u] && continue
 
-        if d > dist[u]
-            continue
-        end
-
-        for (v, weight) in adj[u]
+        for (v, weight) ∈ adj[u]
             if dist[u] + weight < dist[v]
                 dist[v] = dist[u] + weight
                 push!(pq, (dist[v], v))
             end
         end
     end
-
-    return dist
+    dist
 end
 
 end # module

@@ -20,7 +20,6 @@ export solve_nn_tsp
 
 function solve_nn_tsp(xs::Vector{Float64}, ys::Vector{Float64})::Float64
     n = length(xs)
-    # Active unvisited cities: 2 to n
     unvisited = collect(2:n)
     current_city = 1
     total_tour = 0.0
@@ -29,11 +28,11 @@ function solve_nn_tsp(xs::Vector{Float64}, ys::Vector{Float64})::Float64
         cur_x = xs[current_city]
         cur_y = ys[current_city]
 
-        best_idx_in_unvisited = 1
+        best_idx = 1
         best_city = unvisited[1]
         best_dist_sq = (cur_x - xs[best_city])^2 + (cur_y - ys[best_city])^2
 
-        @inbounds for (idx, city) in enumerate(unvisited)
+        @inbounds for (ix, city) ∈ enumerate(unvisited)
             dx = cur_x - xs[city]
             dy = cur_y - ys[city]
             dist_sq = dx^2 + dy^2
@@ -42,7 +41,7 @@ function solve_nn_tsp(xs::Vector{Float64}, ys::Vector{Float64})::Float64
             if dist_sq < best_dist_sq || (dist_sq == best_dist_sq && city < best_city)
                 best_dist_sq = dist_sq
                 best_city = city
-                best_idx_in_unvisited = idx
+                best_idx = ix
             end
         end
 
@@ -50,13 +49,11 @@ function solve_nn_tsp(xs::Vector{Float64}, ys::Vector{Float64})::Float64
         current_city = best_city
 
         # O(1) swap-and-pop removal
-        unvisited[best_idx_in_unvisited] = unvisited[end]
+        unvisited[best_idx] = unvisited[end]
         pop!(unvisited)
     end
 
-    # Return to city 1
-    total_tour += hypot(xs[current_city] - xs[1], ys[current_city] - ys[1])
-    return total_tour
+    total_tour + hypot(xs[current_city] - xs[1], ys[current_city] - ys[1])
 end
 
 end # module

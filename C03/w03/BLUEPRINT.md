@@ -25,8 +25,7 @@ struct HuffmanNode
 end
 
 function solve_huffman(weights::Vector{Int64})::Tuple{Int, Int}
-    # Initialize min-heap of leaf nodes
-    pq = [HuffmanNode(w, 0, 0) for w in weights]
+    pq = [HuffmanNode(w, 0, 0) for w ∈ weights]
     sort!(pq, by = n -> n.weight)
 
     while length(pq) > 1
@@ -36,16 +35,15 @@ function solve_huffman(weights::Vector{Int64})::Tuple{Int, Int}
         merged = HuffmanNode(
             t1.weight + t2.weight,
             1 + min(t1.min_depth, t2.min_depth),
-            1 + max(t1.max_depth, t2.max_depth)
+            1 + max(t1.max_depth, t2.max_depth),
         )
 
-        # Insert back preserving sorted order (or use Base.Collections / PriorityQueue)
         idx = searchsortedfirst(pq, merged, by = n -> n.weight)
         insert!(pq, idx, merged)
     end
 
     root = pq[1]
-    return (root.max_depth, root.min_depth)
+    (root.max_depth, root.min_depth)
 end
 
 function solve_mwis(weights::Vector{Int64}, query_vertices::Vector{Int})::String
@@ -54,28 +52,27 @@ function solve_mwis(weights::Vector{Int64}, query_vertices::Vector{Int})::String
     A[1] = 0
     A[2] = weights[1]
 
-    for i in 2:n
-        A[i + 1] = max(A[i], A[i - 1] + weights[i])
+    for ix ∈ 2:n
+        A[ix + 1] = max(A[ix], A[ix - 1] + weights[ix])
     end
 
     # Reconstruction pass
     in_mwis = falses(n)
-    i = n
-    while i >= 1
-        if i == 1
+    ix = n
+    while ix ≥ 1
+        if ix == 1
             in_mwis[1] = true
             break
         end
-        if A[i] >= A[i - 1] + weights[i]
-            i -= 1
+        if A[ix] ≥ A[ix - 1] + weights[ix]
+            ix -= 1
         else
-            in_mwis[i] = true
-            i -= 2
+            in_mwis[ix] = true
+            ix -= 2
         end
     end
 
-    # Build bit string for query vertices
-    return join([in_mwis[v] ? "1" : "0" for v in query_vertices])
+    join(in_mwis[v] ? "1" : "0" for v ∈ query_vertices)
 end
 
 end # module

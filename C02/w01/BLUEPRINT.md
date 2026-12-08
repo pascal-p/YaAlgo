@@ -17,13 +17,13 @@
 ```julia
 module KosarajuSCC
 
-export compute_top5_sccs
+export kosaraju_scc
 
 function kosaraju_scc(n::Int, edges::Vector{Tuple{Int32, Int32}})::Vector{Int}
     # Build forward and reverse graphs
-    adj = [Int32[] for _ in 1:n]
-    adj_rev = [Int32[] for _ in 1:n]
-    for (u, v) in edges
+    adj = [Int32[] for _ ∈ 1:n]
+    adj_rev = [Int32[] for _ ∈ 1:n]
+    for (u, v) ∈ edges
         push!(adj[u], v)
         push!(adj_rev[v], u)
     end
@@ -34,14 +34,14 @@ function kosaraju_scc(n::Int, edges::Vector{Tuple{Int32, Int32}})::Vector{Int}
     t = 0
     stack = Int32[]
 
-    for i in n:-1:1
-        visited[i] && continue
-        push!(stack, Int32(i))
-        visited[i] = true
+    for ix ∈ n:-1:1
+        visited[ix] && continue
+        push!(stack, Int32(ix))
+        visited[ix] = true
         while !isempty(stack)
             u = stack[end]
             has_unvisited = false
-            for v in adj_rev[u]
+            for v ∈ adj_rev[u]
                 if !visited[v]
                     visited[v] = true
                     push!(stack, v)
@@ -61,8 +61,8 @@ function kosaraju_scc(n::Int, edges::Vector{Tuple{Int32, Int32}})::Vector{Int}
     fill!(visited, false)
     scc_sizes = Int[]
 
-    for i in n:-1:1
-        start_v = order[i]
+    for ix ∈ n:-1:1
+        start_v = order[ix]
         visited[start_v] && continue
         comp_size = 0
         push!(stack, start_v)
@@ -70,7 +70,7 @@ function kosaraju_scc(n::Int, edges::Vector{Tuple{Int32, Int32}})::Vector{Int}
         while !isempty(stack)
             u = pop!(stack)
             comp_size += 1
-            for v in adj[u]
+            for v ∈ adj[u]
                 if !visited[v]
                     visited[v] = true
                     push!(stack, v)
@@ -80,11 +80,11 @@ function kosaraju_scc(n::Int, edges::Vector{Tuple{Int32, Int32}})::Vector{Int}
         push!(scc_sizes, comp_size)
     end
 
-    sort!(scc_sizes, rev=true)
+    sort!(scc_sizes, rev = true)
     while length(scc_sizes) < 5
         push!(scc_sizes, 0)
     end
-    return scc_sizes[1:5]
+    scc_sizes[1:5]
 end
 
 end # module

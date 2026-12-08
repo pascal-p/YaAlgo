@@ -23,26 +23,20 @@ struct Job
     length::Int
 end
 
-function solve_scheduling_difference(jobs::Vector{Job})::Int64
-    # Sort descending by (w - l); tie-break descending by w
-    sorted = sort(jobs, by = j -> (j.weight - j.length, j.weight), rev = true)
-    return compute_completion_sum(sorted)
-end
+solve_scheduling_difference(jobs::Vector{Job})::Int64 =
+    compute_completion_sum(sort(jobs, by = jx -> (jx.weight - jx.length, jx.weight), rev = true))
 
-function solve_scheduling_ratio(jobs::Vector{Job})::Int64
-    # Sort descending by (w / l)
-    sorted = sort(jobs, by = j -> j.weight / j.length, rev = true)
-    return compute_completion_sum(sorted)
-end
+solve_scheduling_ratio(jobs::Vector{Job})::Int64 =
+    compute_completion_sum(sort(jobs, by = jx -> jx.weight / jx.length, rev = true))
 
 function compute_completion_sum(sorted_jobs::Vector{Job})::Int64
     total_time = 0
     weighted_sum = Int64(0)
-    for j in sorted_jobs
-        total_time += j.length
-        weighted_sum += Int64(j.weight) * total_time
+    for jx ∈ sorted_jobs
+        total_time += jx.length
+        weighted_sum += Int64(jx.weight) * total_time
     end
-    return weighted_sum
+    weighted_sum
 end
 
 function prim_mst(n::Int, adj::Vector{Vector{Tuple{Int, Int}}})::Int64
@@ -51,10 +45,7 @@ function prim_mst(n::Int, adj::Vector{Vector{Tuple{Int, Int}}})::Int64
     total_cost = Int64(0)
 
     # Min-heap storing tuples: (cost, neighbor)
-    pq = Tuple{Int, Int}[]
-    for (v, cost) in adj[1]
-        push!(pq, (cost, v))
-    end
+    pq = [(cost, v) for (v, cost) ∈ adj[1]]
     sort!(pq, by = first)
 
     edges_added = 0
@@ -66,15 +57,12 @@ function prim_mst(n::Int, adj::Vector{Vector{Tuple{Int, Int}}})::Int64
         total_cost += cost
         edges_added += 1
 
-        for (v, edge_cost) in adj[u]
-            if !visited[v]
-                push!(pq, (edge_cost, v))
-            end
+        for (v, edge_cost) ∈ adj[u]
+            !visited[v] && push!(pq, (edge_cost, v))
         end
         sort!(pq, by = first)
     end
-
-    return total_cost
+    total_cost
 end
 
 end # module

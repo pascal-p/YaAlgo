@@ -24,25 +24,21 @@ struct Item
 end
 
 function solve_knapsack_1d(capacity::Int, items::Vector{Item})::Int64
-    # 1D rolling buffer initialized to zero: size W + 1
     dp = zeros(Int64, capacity + 1)
 
-    for item in items
+    for item ∈ items
         w = item.weight
         v = item.value
         w > capacity && continue
 
         # Iterate backwards from capacity down to item weight
         # 1-based indexing in Julia: capacity c maps to index c + 1
-        @inbounds for c in capacity:-1:w
+        @inbounds for c ∈ capacity:-1:w
             val_with_item = dp[c - w + 1] + v
-            if val_with_item > dp[c + 1]
-                dp[c + 1] = val_with_item
-            end
+            val_with_item > dp[c + 1] && (dp[c + 1] = val_with_item)
         end
     end
-
-    return dp[capacity + 1]
+    dp[capacity + 1]
 end
 
 end # module

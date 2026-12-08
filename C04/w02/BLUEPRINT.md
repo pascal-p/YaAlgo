@@ -24,54 +24,42 @@ struct City
     y::Float64
 end
 
-function euclidean_distance(c1::City, c2::City)::Float64
-    return hypot(c1.x - c2.x, c1.y - c2.y)
-end
+euclidean_distance(c1::City, c2::City)::Float64 = hypot(c1.x - c2.x, c1.y - c2.y)
 
 function solve_exact_tsp(cities::Vector{City})::Float64
     n = length(cities)
     n_rem = n - 1 # Cities excluding city 1
 
-    # Precompute distance matrix
-    dist = [euclidean_distance(cities[i], cities[j]) for i in 1:n, j in 1:n]
+    dist = [euclidean_distance(cities[ix], cities[jx]) for ix ∈ 1:n, jx ∈ 1:n]
 
-    # dp[mask][j]: min cost to visit subset `mask` ending at relative city `j` (0-indexed)
-    # Using layers: current_layer and next_layer
+    # dp[mask][jx]: min cost to visit subset `mask` ending at relative city `jx` (0-indexed)
     current_layer = Dict{UInt32, Vector{Float64}}()
 
     # Base case: size 1 subsets
-    for j in 0:(n_rem - 1)
-        mask = UInt32(1) << j
+    for jx ∈ 0:(n_rem - 1)
+        mask = UInt32(1) << jx
         vec = fill(Inf, n_rem)
-        vec[j + 1] = dist[1, j + 2]
+        vec[jx + 1] = dist[1, jx + 2]
         current_layer[mask] = vec
     end
 
     # Iterate subset sizes m = 2 to n_rem
-    for m in 2:n_rem
+    for _ ∈ 2:n_rem
         next_layer = Dict{UInt32, Vector{Float64}}()
 
-        for (prev_mask, prev_costs) in current_layer
-            for j in 0:(n_rem - 1)
-                # If city j is not in prev_mask, add it
-                if (prev_mask & (UInt32(1) << j)) == 0
-                    new_mask = prev_mask | (UInt32(1) << j)
-                    if !haskey(next_layer, new_mask)
-                        next_layer[new_mask] = fill(Inf, n_rem)
-                    end
-                    # Find min transition from any k in prev_mask to j
+        for (prev_mask, prev_costs) ∈ current_layer
+            for jx ∈ 0:(n_rem - 1)
+                if (prev_mask & (UInt32(1) << jx)) == 0
+                    new_mask = prev_mask | (UInt32(1) << jx)
+                    !haskey(next_layer, new_mask) && (next_layer[new_mask] = fill(Inf, n_rem))
                     min_cost = Inf
-                    for k in 0:(n_rem - 1)
-                        if (prev_mask & (UInt32(1) << k)) != 0
-                            c = prev_costs[k + 1] + dist[k + 2, j + 2]
-                            if c < min_cost
-                                min_cost = c
-                            end
+                    for kx ∈ 0:(n_rem - 1)
+                        if (prev_mask & (UInt32(1) << kx)) != 0
+                            c = prev_costs[kx + 1] + dist[kx + 2, jx + 2]
+                            c < min_cost && (min_cost = c)
                         end
                     end
-                    if min_cost < next_layer[new_mask][j + 1]
-                        next_layer[new_mask][j + 1] = min_cost
-                    end
+                    min_cost < next_layer[new_mask][jx + 1] && (next_layer[new_mask][jx + 1] = min_cost)
                 end
             end
         end
@@ -81,15 +69,7 @@ function solve_exact_tsp(cities::Vector{City})::Float64
     # Complete tour: return to city 1
     full_mask = (UInt32(1) << n_rem) - 1
     final_costs = current_layer[full_mask]
-    min_tour = Inf
-    for j in 0:(n_rem - 1)
-        tour = final_costs[j + 1] + dist[j + 2, 1]
-        if tour < min_tour
-            min_tour = tour
-        end
-    end
-
-    return min_tour
+    minimum(final_costs[jx + 1] + dist[jx + 2, 1] for jx ∈ 0:(n_rem - 1))
 end
 
 end # module

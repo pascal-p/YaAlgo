@@ -19,18 +19,14 @@ module MedianMaintenance
 export compute_median_sum
 
 mutable struct DualHeapMedian
-    low::Vector{Int}   # max-heap: store negated values for min-heap implementation, or custom comparator
+    low::Vector{Int}   # max-heap
     high::Vector{Int}  # min-heap
 
-    function DualHeapMedian()
-        new(Int[], Int[])
-    end
+    DualHeapMedian() = new(Int[], Int[])
 end
 
-# Julia Base provides heap functions: push!(arr, val) and sort!(arr) or custom heapify
 function insert_and_get_median!(dh::DualHeapMedian, x::Int)::Int
-    # Add to low (max-heap) or high (min-heap)
-    if isempty(dh.low) || x <= dh.low[1]
+    if isempty(dh.low) || x ≤ dh.low[1]
         push_max_heap!(dh.low, x)
     else
         push_min_heap!(dh.high, x)
@@ -38,25 +34,22 @@ function insert_and_get_median!(dh::DualHeapMedian, x::Int)::Int
 
     # Rebalance
     if length(dh.low) > length(dh.high) + 1
-        val = pop_max_heap!(dh.low)
-        push_min_heap!(dh.high, val)
+        push_min_heap!(dh.high, pop_max_heap!(dh.low))
     elseif length(dh.high) > length(dh.low)
-        val = pop_min_heap!(dh.high)
-        push_max_heap!(dh.low, val)
+        push_max_heap!(dh.low, pop_min_heap!(dh.high))
     end
 
-    return dh.low[1]
+    dh.low[1]
 end
 
-# Basic binary heap helper routines
 function push_max_heap!(h::Vector{Int}, x::Int)
     push!(h, x)
-    i = length(h)
-    while i > 1
-        p = i ÷ 2
-        if h[p] < h[i]
-            h[p], h[i] = h[i], h[p]
-            i = p
+    ix = length(h)
+    while ix > 1
+        p = ix ÷ 2
+        if h[p] < h[ix]
+            h[p], h[ix] = h[ix], h[p]
+            ix = p
         else
             break
         end
@@ -67,33 +60,30 @@ function pop_max_heap!(h::Vector{Int})::Int
     ret = h[1]
     h[1] = h[end]
     pop!(h)
-    i = 1
+    ix = 1
     n = length(h)
-    while 2i <= n
-        left = 2i
+    while 2ix ≤ n
+        left = 2ix
         right = left + 1
-        largest = left
-        if right <= n && h[right] > h[left]
-            largest = right
-        end
-        if h[largest] > h[i]
-            h[i], h[largest] = h[largest], h[i]
-            i = largest
+        largest = (right ≤ n && h[right] > h[left]) ? right : left
+        if h[largest] > h[ix]
+            h[ix], h[largest] = h[largest], h[ix]
+            ix = largest
         else
             break
         end
     end
-    return ret
+    ret
 end
 
 function push_min_heap!(h::Vector{Int}, x::Int)
     push!(h, x)
-    i = length(h)
-    while i > 1
-        p = i ÷ 2
-        if h[p] > h[i]
-            h[p], h[i] = h[i], h[p]
-            i = p
+    ix = length(h)
+    while ix > 1
+        p = ix ÷ 2
+        if h[p] > h[ix]
+            h[p], h[ix] = h[ix], h[p]
+            ix = p
         else
             break
         end
@@ -104,33 +94,30 @@ function pop_min_heap!(h::Vector{Int})::Int
     ret = h[1]
     h[1] = h[end]
     pop!(h)
-    i = 1
+    ix = 1
     n = length(h)
-    while 2i <= n
-        left = 2i
+    while 2ix ≤ n
+        left = 2ix
         right = left + 1
-        smallest = left
-        if right <= n && h[right] < h[left]
-            smallest = right
-        end
-        if h[smallest] < h[i]
-            h[i], h[smallest] = h[smallest], h[i]
-            i = smallest
+        smallest = (right ≤ n && h[right] < h[left]) ? right : left
+        if h[smallest] < h[ix]
+            h[ix], h[smallest] = h[smallest], h[ix]
+            ix = smallest
         else
             break
         end
     end
-    return ret
+    ret
 end
 
 function compute_median_sum(stream::Vector{Int})::Int
     dh = DualHeapMedian()
     sum_medians = 0
-    for x in stream
+    for x ∈ stream
         med = insert_and_get_median!(dh, x)
         sum_medians = (sum_medians + med) % 10_000
     end
-    return sum_medians
+    sum_medians
 end
 
 end # module

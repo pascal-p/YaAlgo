@@ -19,34 +19,29 @@ module TwoSumSolver
 
 export count_2sum_targets
 
-function count_2sum_targets(nums::Vector{Int64}, target_low::Int = -10000, target_high::Int = 10000)::Int
-    # Step 1: Deduplicate and sort
+function count_2sum_targets(
+    nums::Vector{Int64},
+    target_low::Int = -10_000,
+    target_high::Int = 10_000,
+)::Int
     sorted_unique = sort(unique(nums))
-    n = length(sorted_unique)
     achievable = Set{Int}()
 
-    # Step 2: Binary search candidate range for each x
-    for (i, x) in enumerate(sorted_unique)
-        y_min = target_low - x
-        y_max = target_high - x
+    for (ix, x) ∈ enumerate(sorted_unique)
+        lo_idx = searchsortedfirst(sorted_unique, target_low - x)
+        hi_idx = searchsortedlast(sorted_unique, target_high - x)
 
-        # Find bounds in sorted array
-        lo_idx = searchsortedfirst(sorted_unique, y_min)
-        hi_idx = searchsortedlast(sorted_unique, y_max)
-
-        if lo_idx <= hi_idx
-            for j in lo_idx:hi_idx
-                if j != i
-                    t = x + sorted_unique[j]
-                    if target_low <= t <= target_high
-                        push!(achievable, t)
-                    end
+        if lo_idx ≤ hi_idx
+            for jx ∈ lo_idx:hi_idx
+                if jx != ix
+                    t = x + sorted_unique[jx]
+                    target_low ≤ t ≤ target_high && push!(achievable, t)
                 end
             end
         end
     end
 
-    return length(achievable)
+    length(achievable)
 end
 
 end # module

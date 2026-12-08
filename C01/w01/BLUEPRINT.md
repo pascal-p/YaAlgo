@@ -23,26 +23,26 @@ function add_digits(a::AbstractVector{UInt8}, b::AbstractVector{UInt8})::Vector{
     n = max(length(a), length(b))
     res = Vector{UInt8}(undef, n + 1)
     carry = 0x00
-    @inbounds for i in 1:n
-        va = i <= length(a) ? a[i] : 0x00
-        vb = i <= length(b) ? b[i] : 0x00
+    @inbounds for ix ∈ 1:n
+        va = ix ≤ length(a) ? a[ix] : 0x00
+        vb = ix ≤ length(b) ? b[ix] : 0x00
         total = va + vb + carry
-        res[i] = total % 0x0a
+        res[ix] = total % 0x0a
         carry = total ÷ 0x0a
     end
     res[end] = carry
     while length(res) > 1 && res[end] == 0x00
         pop!(res)
     end
-    return res
+    res
 end
 
 function sub_digits(a::AbstractVector{UInt8}, b::AbstractVector{UInt8})::Vector{UInt8}
     res = Vector{UInt8}(undef, length(a))
     borrow = 0
-    @inbounds for i in 1:length(a)
-        va = Int(a[i])
-        vb = i <= length(b) ? Int(b[i]) : 0
+    @inbounds for ix ∈ eachindex(a)
+        va = Int(a[ix])
+        vb = ix ≤ length(b) ? Int(b[ix]) : 0
         diff = va - vb - borrow
         if diff < 0
             diff += 10
@@ -50,30 +50,28 @@ function sub_digits(a::AbstractVector{UInt8}, b::AbstractVector{UInt8})::Vector{
         else
             borrow = 0
         end
-        res[i] = UInt8(diff)
+        res[ix] = UInt8(diff)
     end
     while length(res) > 1 && res[end] == 0x00
         pop!(res)
     end
-    return res
+    res
 end
 
 function karatsuba(x::AbstractVector{UInt8}, y::AbstractVector{UInt8})::Vector{UInt8}
     nx, ny = length(x), length(y)
-    if nx == 0 || ny == 0
-        return [0x00]
-    end
-    if nx <= 16 || ny <= 16
+    (nx == 0 || ny == 0) && return [0x00]
+    if nx ≤ 16 || ny ≤ 16
         # Small base case: direct grade-school multiplication
         prod = zeros(UInt8, nx + ny)
-        @inbounds for i in 1:nx
+        @inbounds for ix ∈ 1:nx
             carry = 0x00
-            for j in 1:ny
-                t = prod[i + j - 1] + x[i] * y[j] + carry
-                prod[i + j - 1] = t % 0x0a
+            for jx ∈ 1:ny
+                t = prod[ix + jx - 1] + x[ix] * y[jx] + carry
+                prod[ix + jx - 1] = t % 0x0a
                 carry = t ÷ 0x0a
             end
-            prod[i + ny] += carry
+            prod[ix + ny] += carry
         end
         while length(prod) > 1 && prod[end] == 0x00
             pop!(prod)
@@ -99,42 +97,35 @@ function karatsuba(x::AbstractVector{UInt8}, y::AbstractVector{UInt8})::Vector{U
     cross = sub_digits(sub_digits(p, q), r)
 
     # Result = q * 10^(2m) + cross * 10^m + r
-    res_len = length(q) + 2m + 2
-    res = zeros(UInt8, res_len)
-
-    # add r at offset 0
+    res = zeros(UInt8, length(q) + 2m + 2)
     res[1:length(r)] .= r
-    # add cross at offset m
     res = add_at_offset(res, cross, m)
-    # add q at offset 2m
     res = add_at_offset(res, q, 2m)
 
     while length(res) > 1 && res[end] == 0x00
         pop!(res)
     end
-    return res
+    res
 end
 
 function add_at_offset(base::Vector{UInt8}, addend::Vector{UInt8}, offset::Int)::Vector{UInt8}
     carry = 0x00
     n = max(length(base), offset + length(addend) + 1)
-    if length(base) < n
-        resize!(base, n)
-    end
-    @inbounds for i in 1:length(addend)
-        idx = offset + i
-        t = base[idx] + addend[i] + carry
+    length(base) < n && resize!(base, n)
+    @inbounds for ix ∈ eachindex(addend)
+        idx = offset + ix
+        t = base[idx] + addend[ix] + carry
         base[idx] = t % 0x0a
         carry = t ÷ 0x0a
     end
     idx = offset + length(addend) + 1
-    while carry > 0x00 && idx <= length(base)
+    while carry > 0x00 && idx ≤ length(base)
         t = base[idx] + carry
         base[idx] = t % 0x0a
         carry = t ÷ 0x0a
         idx += 1
     end
-    return base
+    base
 end
 
 end # module
