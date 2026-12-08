@@ -1,11 +1,10 @@
 module YATRIE
-  ## Yet Another Trie
-  # import Base:
+## Yet Another Trie
+# import Base:
 
-  export TrieNode, UCS
+export TrieNode, UCS
 
-  export isleaf, left, right, key, freq,
-    expand, build_code, encode
+export isleaf, left, right, key, freq, expand, build_code, encode
 
-  include("./trie.jl")
+include("./trie.jl")
 end

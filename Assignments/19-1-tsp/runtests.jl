@@ -5,50 +5,74 @@ include("dp_tsp.jl")
 const TF_DIR = "./testfiles"
 
 function read_sol(ifile)
-  s = open(ifile) do f
-    readlines(f)
-  end[1]
+    s = open(ifile) do f
+        readlines(f)
+    end[1]
 
-  return parse(Int, strip(s))
+    return parse(Int, strip(s))
 end
 
 
 for tsp ∈ (tsp_m, tsp_h)
-  @testset "Basics $(tsp) 4×4 graph / 13" begin
-    distm = Matrix{Int}(undef, 4, 4) # Expect 13
+    @testset "Basics $(tsp) 4×4 graph / 13" begin
+        distm = Matrix{Int}(undef, 4, 4) # Expect 13
 
-    distm[1,1]=0; distm[1,2]=1; distm[1,3]=2; distm[1,4]=4
-    distm[2,1]=1; distm[2,2]=0; distm[2,3]=3; distm[2,4]=6
-    distm[3,1]=2; distm[3,2]=3; distm[3,3]=0; distm[3,4]=5
-    distm[4,1]=4; distm[4,2]=6; distm[4,3]=5; distm[4,4]=0
+        distm[1, 1]=0
+        distm[1, 2]=1
+        distm[1, 3]=2
+        distm[1, 4]=4
+        distm[2, 1]=1
+        distm[2, 2]=0
+        distm[2, 3]=3
+        distm[2, 4]=6
+        distm[3, 1]=2
+        distm[3, 2]=3
+        distm[3, 3]=0
+        distm[3, 4]=5
+        distm[4, 1]=4
+        distm[4, 2]=6
+        distm[4, 3]=5
+        distm[4, 4]=0
 
-    @test round_dist(tsp(distm), Int) == 13
-  end
+        @test round_dist(tsp(distm), Int) == 13
+    end
 
-  @testset "Basics $(tsp) 4×4 graph / 21" begin
-    distm = Matrix{Int}(undef, 4, 4) # Expect 21
+    @testset "Basics $(tsp) 4×4 graph / 21" begin
+        distm = Matrix{Int}(undef, 4, 4) # Expect 21
 
-    distm[1,1]=0; distm[1,2]=2; distm[1,3]=9; distm[1,4]=10
-    distm[2,1]=1; distm[2,2]=0; distm[2,3]=6; distm[2,4]=4
-    distm[3,1]=15; distm[3,2]=7; distm[3,3]=0; distm[3,4]=8
-    distm[4,1]=6; distm[4,2]=3; distm[4,3]=12; distm[4,4]=0
+        distm[1, 1]=0
+        distm[1, 2]=2
+        distm[1, 3]=9
+        distm[1, 4]=10
+        distm[2, 1]=1
+        distm[2, 2]=0
+        distm[2, 3]=6
+        distm[2, 4]=4
+        distm[3, 1]=15
+        distm[3, 2]=7
+        distm[3, 3]=0
+        distm[3, 4]=8
+        distm[4, 1]=6
+        distm[4, 2]=3
+        distm[4, 3]=12
+        distm[4, 4]=0
 
-    @test round_dist(tsp(distm), Int) == 21
-  end
+        @test round_dist(tsp(distm), Int) == 21
+    end
 end
 
-for file in filter((fs) -> occursin(r"\Ainput_float_.+\.txt\z", fs),
-                   cd(readdir, "$(TF_DIR)"))
-  ifile = replace(file, r"\Ainput_" => s"output_")
-  exp_val = read_sol("$(TF_DIR)/$(ifile)")
+for file in
+    filter((fs) -> occursin(r"\Ainput_float_.+\.txt\z", fs), cd(readdir, "$(TF_DIR)"))
+    ifile = replace(file, r"\Ainput_" => s"output_")
+    exp_val = read_sol("$(TF_DIR)/$(ifile)")
 
-  for tsp ∈ (tsp_m, tsp_h)
-    @testset "$(tsp) for $(file)" begin
-      distm = init_distm("$(TF_DIR)/$(file)", Float32)
+    for tsp ∈ (tsp_m, tsp_h)
+        @testset "$(tsp) for $(file)" begin
+            distm = init_distm("$(TF_DIR)/$(file)", Float32)
 
-      @time @test round_dist(tsp(distm), Int) == exp_val
+            @time @test round_dist(tsp(distm), Int) == exp_val
+        end
     end
-  end
 end
 
 # Test Summary:               | Pass  Total

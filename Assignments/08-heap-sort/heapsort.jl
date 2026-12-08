@@ -22,31 +22,31 @@
   heapify conmpleted: [18, 17, 15, 16, 14, 14, 3, 7, 12, 3, 3, 8]
   sort completed:     [3, 3, 3, 7, 8, 12, 14, 14, 15, 16, 17, 18]
 """
-function heap_sort!(a::Vector{Int}; opt=:maxheap)
-  """in-place mutation"""
-  n = length(a)
-  n ≤ 1 && return a
+function heap_sort!(a::Vector{Int}; opt = :maxheap)
+    """in-place mutation"""
+    n = length(a)
+    n ≤ 1 && return a
 
-  heapify!(a, n, lt=opt == :maxheap ? (<) : (>))
+    heapify!(a, n, lt = opt == :maxheap ? (<) : (>))
 
-  k = n
-  while k > 1
-    a[1], a[k] = a[k], a[1]
-    k -= 1
-    buble_down!(a, 1, k; lt=opt == :maxheap ? (<) : (>))
-  end
+    k = n
+    while k > 1
+        a[1], a[k] = a[k], a[1]
+        k -= 1
+        buble_down!(a, 1, k; lt = opt == :maxheap ? (<) : (>))
+    end
 end
 
-function heap_sort(a::Vector{Int}; opt=:maxheap)
-  b = zeros(eltype(a), length(a))
-  copyto!(b, a)
-  heap_sort!(b; opt=opt)
-  b
+function heap_sort(a::Vector{Int}; opt = :maxheap)
+    b = zeros(eltype(a), length(a))
+    copyto!(b, a)
+    heap_sort!(b; opt = opt)
+    b
 end
 
 function heap_sort!(a::Vector{Any})
-  length(a) ≤ 1 && return a
-  throw(ArgumentError("#(eltype(a)) not yet supported..."))
+    length(a) ≤ 1 && return a
+    throw(ArgumentError("#(eltype(a)) not yet supported..."))
 end
 
 
@@ -55,32 +55,32 @@ end
 ##
 for op in (<, >)
 
-  @eval begin
-    function buble_down!(a::Vector{Int}, k::Int, n::Int; lt=($(op)))  # for multi-dispatch
-      ## n == size of the heap (represented by a)
-      ## we want to exchange a[k] with max of a[2k], a[2k + 1]
-      ## and repeat the process as many time as required.
-      ## Worst case, we will reach the leaves where the heap property hold in O(ln₂ n)
+    @eval begin
+        function buble_down!(a::Vector{Int}, k::Int, n::Int; lt = ($(op)))  # for multi-dispatch
+            ## n == size of the heap (represented by a)
+            ## we want to exchange a[k] with max of a[2k], a[2k + 1]
+            ## and repeat the process as many time as required.
+            ## Worst case, we will reach the leaves where the heap property hold in O(ln₂ n)
 
-      while 2k ≤ n
-        j = 2k                                   ## first child position
-        j < n && lt(a[j], a[j + 1]) && (j += 1)  ## move to 2nd child if necessary
-        !lt(a[k], a[j]) && break                 ## we are done
+            while 2k ≤ n
+                j = 2k                                   ## first child position
+                j < n && lt(a[j], a[j+1]) && (j += 1)  ## move to 2nd child if necessary
+                !lt(a[k], a[j]) && break                 ## we are done
 
-        a[k], a[j] = a[j], a[k]                  ## exchange
-        k = j
-      end
+                a[k], a[j] = a[j], a[k]                  ## exchange
+                k = j
+            end
 
-      ## assert heap property on a hold
+            ## assert heap property on a hold
+        end
+
+        function heapify!(a::Vector{Int}, n::Int; lt = $(op))
+            for k = (n÷2):-1:1
+                buble_down!(a, k, n; lt = lt)
+            end
+        end
+
     end
-
-    function heapify!(a::Vector{Int}, n::Int; lt=$(op))
-      for k in n ÷ 2:-1:1
-        buble_down!(a, k, n; lt=lt)
-      end
-    end
-
-  end
 
 end
 

@@ -4,20 +4,19 @@ include("dp_tsp.jl")
 
 const TF_DIR = "./testfiles"
 
-for file in filter((fs) -> occursin(r"\Atsp.txt\z", fs),
-                   cd(readdir, "$(TF_DIR)"))
+for file in filter((fs) -> occursin(r"\Atsp.txt\z", fs), cd(readdir, "$(TF_DIR)"))
 
-  for tsp ∈ (tsp_m, tsp_h)
-    @testset "$(tsp) challenge $(file) / heuristic" begin
-      @time tsp_dist = distm_challenge("$(TF_DIR)/$(file)", Float32; tsp)
-      @test round_dist(tsp_dist, Int) == 26442
-    end
+    for tsp ∈ (tsp_m, tsp_h)
+        @testset "$(tsp) challenge $(file) / heuristic" begin
+            @time tsp_dist = distm_challenge("$(TF_DIR)/$(file)", Float32; tsp)
+            @test round_dist(tsp_dist, Int) == 26442
+        end
 
-    @testset "$(tsp) challenge $(file) / baseline - hash" begin
-      distm = init_distm("$(TF_DIR)/$(file)", Float32)
-      @time @test floor(Int, tsp(distm)) == 26442
+        @testset "$(tsp) challenge $(file) / baseline - hash" begin
+            distm = init_distm("$(TF_DIR)/$(file)", Float32)
+            @time @test floor(Int, tsp(distm)) == 26442
+        end
     end
-  end
 end
 
 #

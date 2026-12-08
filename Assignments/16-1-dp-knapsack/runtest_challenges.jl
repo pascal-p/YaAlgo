@@ -5,27 +5,27 @@ include("./knapsack_dp.jl")
 const TF_DIR = "./testfiles"
 
 function read_sol(ifile)::T_Int
-  open(ifile) do f
-    readlines(f)
-  end[1] |> s -> parse(T_Int, strip(s))
+    open(ifile) do f
+        readlines(f)
+    end[1] |> s -> parse(T_Int, strip(s))
 end
 
 ## challenge file are "$(TF_DIR)/input_knapsack1.txt", "$(TF_DIR)/input_knapsack_big.txt"
-for file in filter((fs) -> occursin(r"\Ainput_knapsack.+.txt", fs),
-                   cd(readdir, "$(TF_DIR)"))
+for file in
+    filter((fs) -> occursin(r"\Ainput_knapsack.+.txt", fs), cd(readdir, "$(TF_DIR)"))
 
-  ifile = replace(file, r"\Ainput_" => s"output_")
-  exp_value = read_sol("$(TF_DIR)/$(ifile)")
-  (items, capa) = from_file("$(TF_DIR)/$(file)", T_Int, T_Int)
-  # sort!(items, by=(itm) -> size(itm))
+    ifile = replace(file, r"\Ainput_" => s"output_")
+    exp_value = read_sol("$(TF_DIR)/$(ifile)")
+    (items, capa) = from_file("$(TF_DIR)/$(file)", T_Int, T_Int)
+    # sort!(items, by=(itm) -> size(itm))
 
-  @testset "recursion-memo version on challenge $(file)" begin
-    @time @test knapsack_rec_memo(items, capa) == exp_value
-  end
+    @testset "recursion-memo version on challenge $(file)" begin
+        @time @test knapsack_rec_memo(items, capa) == exp_value
+    end
 
-  @testset "iter-opt version on challenge $(file)" begin
-    @time @test knapsack_iter_opt(items, capa) == exp_value
-  end
+    @testset "iter-opt version on challenge $(file)" begin
+        @time @test knapsack_iter_opt(items, capa) == exp_value
+    end
 end
 
 # Test Summary:                                           | Pass  Total

@@ -24,67 +24,70 @@ include("./src/common.jl")
 ## distm is the distance matrix
 ## assuming starting at first vertex (1)
 ##
-function tsp_m(distm::Matrix{T}) where {T <: Real}
-  (n, _n) = size(distm)
-  nₓ = 2^(n - 1) - 1
-  a::Matrix{T} = fill(inf(T), nₓ, n)
+function tsp_m(distm::Matrix{T}) where {T<:Real}
+    (n, _n) = size(distm)
+    nₓ = 2^(n - 1) - 1
+    a::Matrix{T} = fill(inf(T), nₓ, n)
 
-  for j ∈ 2:n                         ## All subsets of size 2, containing 1
-    jx = convert2ix(Int[1, j], n)
-    a[jx, j] = distm[1, j]
-  end
-
-  for m in 3:n
-    for (ix, s) in gen_ix_subset(1, n, m), j ∈ s
-      j == 1 && continue
-      jx = ix - convert2ix(Int[j], n)
-      a[ix, j] = minimum([(a[jx, k] < inf(T) ? a[jx, k] + distm[k, j] : a[jx, k])
-                          for k ∈ s if k ≠ j])
+    for j ∈ 2:n                         ## All subsets of size 2, containing 1
+        jx = convert2ix(Int[1, j], n)
+        a[jx, j] = distm[1, j]
     end
-  end
 
-  minimum([a[nₓ, j] + distm[j, 1] for j in 2:n])
+    for m = 3:n
+        for (ix, s) in gen_ix_subset(1, n, m), j ∈ s
+            j == 1 && continue
+            jx = ix - convert2ix(Int[j], n)
+            a[ix, j] = minimum([
+                (a[jx, k] < inf(T) ? a[jx, k] + distm[k, j] : a[jx, k]) for k ∈ s if k ≠ j
+            ])
+        end
+    end
+
+    minimum([a[nₓ, j] + distm[j, 1] for j = 2:n])
 end
 
 ##
 ## with hash instead of matrix
 ##
-function tsp_h(distm::Matrix{T}) where {T <: Real}
-  (n, _n) = size(distm)
+function tsp_h(distm::Matrix{T}) where {T<:Real}
+    (n, _n) = size(distm)
 
-  a = Dict{Int, Vector{T}}()
-  a[1] = fill(inf(T), n)
-  a[2^(n - 1) - 1] = fill(inf(T), n)
+    a = Dict{Int,Vector{T}}()
+    a[1] = fill(inf(T), n)
+    a[2^(n-1)-1] = fill(inf(T), n)
 
-  for j ∈ 2:n                         ## All subsets of size 2, containing 1
-    jx = convert2ix(Int[1, j], n)
-    a[jx] = fill(inf(T), n)
+    for j ∈ 2:n                         ## All subsets of size 2, containing 1
+        jx = convert2ix(Int[1, j], n)
+        a[jx] = fill(inf(T), n)
 
-    a[jx][j] = distm[1, j]
-  end
-
-  keys2del = Vector{T}() ## bookeeping (1)
-
-  for m in 3:n
-    for (ix, s) in gen_ix_subset(1, n, m)
-      !haskey(a, ix) && (a[ix] = fill(inf(T), n))
-      for j ∈ s
-        j == 1 && continue
-
-        jx = ix - convert2ix(Int[j], n)
-        push!(keys2del, jx)  ## bookeeping (2)
-
-        a[ix][j] = minimum([(a[jx][k] < inf(T) ? a[jx][k] + distm[k, j] : a[jx][k])
-                            for k ∈ s if k ≠ j])
-      end
+        a[jx][j] = distm[1, j]
     end
 
-    while !isempty(keys2del) ## bookeeping (3)
-      delete!(a, pop!(keys2del))
-    end
-  end
+    keys2del = Vector{T}() ## bookeeping (1)
 
-  minimum([a[2^(n - 1) - 1][j] + distm[j, 1] for j in 2:n])
+    for m = 3:n
+        for (ix, s) in gen_ix_subset(1, n, m)
+            !haskey(a, ix) && (a[ix] = fill(inf(T), n))
+            for j ∈ s
+                j == 1 && continue
+
+                jx = ix - convert2ix(Int[j], n)
+                push!(keys2del, jx)  ## bookeeping (2)
+
+                a[ix][j] = minimum([
+                    (a[jx][k] < inf(T) ? a[jx][k] + distm[k, j] : a[jx][k]) for
+                    k ∈ s if k ≠ j
+                ])
+            end
+        end
+
+        while !isempty(keys2del) ## bookeeping (3)
+            delete!(a, pop!(keys2del))
+        end
+    end
+
+    minimum([a[2^(n-1)-1][j] + distm[j, 1] for j = 2:n])
 end
 
 
@@ -110,37 +113,39 @@ julia> gen_ix_subset(1, 4, 3)
  (6, [1, 3, 4])
 ```
 """
-function gen_ix_subset(low::T, high::T, m::Integer) where {T <: Integer}
-  @assert 1 ≤ low ≤ high && m > 0
-  # 1 could be made implicit!
-  a = prepend_all!(low, gen_subset_with_1(low + 1, high, m - 1))
+function gen_ix_subset(low::T, high::T, m::Integer) where {T<:Integer}
+    @assert 1 ≤ low ≤ high && m > 0
+    # 1 could be made implicit!
+    a = prepend_all!(low, gen_subset_with_1(low + 1, high, m - 1))
 
-  ## gen. ix now
-  T1 = Tuple{T, Vector{T}}
-  a_t, n = Vector{T1}(undef, length(a)), high
+    ## gen. ix now
+    T1 = Tuple{T,Vector{T}}
+    a_t, n = Vector{T1}(undef, length(a)), high
 
-  for (ix, da) in enumerate(a)
-    a_t[ix] = (convert2ix(da, n), da)
-  end
-  a_t
+    for (ix, da) in enumerate(a)
+        a_t[ix] = (convert2ix(da, n), da)
+    end
+    a_t
 end
 
-function gen_subset_with_1(low::T, high::T, m::Integer) where {T <: Integer}
-  m == 1 && (return [T[jx] for jx in low:high])
+function gen_subset_with_1(low::T, high::T, m::Integer) where {T<:Integer}
+    m == 1 && (return [T[jx] for jx = low:high])
 
-  a = Vector{T}[]
-  for ix in low:high
-    ix + 1 > high && continue
-    sa = prepend_all!(ix, gen_subset_with_1(ix + 1, high, m - 1))
-    for _a in sa; push!(a, _a); end
-  end
+    a = Vector{T}[]
+    for ix = low:high
+        ix + 1 > high && continue
+        sa = prepend_all!(ix, gen_subset_with_1(ix + 1, high, m - 1))
+        for _a in sa
+            push!(a, _a)
+        end
+    end
 
-  return a
+    return a
 end
 
-function prepend_all!(x::T, v::Vector{Vector{T}}) where {T <: Integer}
-  length(v) == 0 && (return v)
-  [pushfirst!(w, x) for w in v]
+function prepend_all!(x::T, v::Vector{Vector{T}}) where {T<:Integer}
+    length(v) == 0 && (return v)
+    [pushfirst!(w, x) for w in v]
 end
 
 """
@@ -181,26 +186,26 @@ julia> convert2ix([1, 3], 4)
 julia> convert2ix([1, 3, 4], 4)
 6
 """
-function convert2ix(v::Vector{T}, n::T) where {T <: Integer}
-  T1 = UInt8
-  a = fill(zero(T1), n - 1)
+function convert2ix(v::Vector{T}, n::T) where {T<:Integer}
+    T1 = UInt8
+    a = fill(zero(T1), n - 1)
 
-  if length(v) > 1
-    for d in v[2:end]         ## omit 1, it is implicit
-      a[n - d + 1] = 1
+    if length(v) > 1
+        for d in v[2:end]         ## omit 1, it is implicit
+            a[n-d+1] = 1
+        end
+    elseif length(v) == 1
+        a[n-v[1]+1] = 1
     end
-  elseif length(v) == 1
-    a[n - v[1] + 1] = 1
-  end
-  parse(T, join(a, ""), base=2)
+    parse(T, join(a, ""), base = 2)
 end
 
 """
   Init
 """
-function init_distm(infile::String, DType::DataType; tsp=tsp_m)
-  vp = load_data(infile, DType)  ## Vector of points
-  calc_dist(vp)
+function init_distm(infile::String, DType::DataType; tsp = tsp_m)
+    vp = load_data(infile, DType)  ## Vector of points
+    calc_dist(vp)
 end
 
 """
@@ -210,18 +215,18 @@ Plotting the city coordinate shows that the points can be divided into 2 cluster
   - cluster 1: 1-13
   - cluster 2: 12-25
 """
-function distm_challenge(infile::String, DType::DataType; tsp=tsp_h)
-  vp = load_data(infile, DType)  ## Vector of points
+function distm_challenge(infile::String, DType::DataType; tsp = tsp_h)
+    vp = load_data(infile, DType)  ## Vector of points
 
-  vp_clu1 = vp[1:13]
-  d_clu1 = calc_dist(vp_clu1)
-  tsp_clu1 = tsp(d_clu1)      ## compute tsp for 1st cluster
+    vp_clu1 = vp[1:13]
+    d_clu1 = calc_dist(vp_clu1)
+    tsp_clu1 = tsp(d_clu1)      ## compute tsp for 1st cluster
 
-  vp_clu2 = vp[12:25]
-  d_clu2 = calc_dist(vp_clu2)
-  tsp_clu2 = tsp(d_clu2)      ## compute tsp for 2nd cluster
+    vp_clu2 = vp[12:25]
+    d_clu2 = calc_dist(vp_clu2)
+    tsp_clu2 = tsp(d_clu2)      ## compute tsp for 2nd cluster
 
-  tsp_clu1 + tsp_clu2 - 2 * euclidean_dist(vp_clu1[end - 1], vp_clu1[end])
+    tsp_clu1 + tsp_clu2 - 2 * euclidean_dist(vp_clu1[end-1], vp_clu1[end])
 end
 
 
@@ -244,7 +249,7 @@ end
 # end
 
 for DT in (Int32, Int64, Float64, Float32)
-  @eval begin
-    inf(DT) = typemax(DT)
-  end
+    @eval begin
+        inf(DT) = typemax(DT)
+    end
 end

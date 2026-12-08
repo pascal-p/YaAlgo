@@ -33,20 +33,25 @@ const K = 4     ## number of clusters
 
 
 function read_sol(ifile)
-  open(ifile) do f
-    readlines(f)
-  end |> a -> parse(Int, a[1])
+    open(ifile) do f
+        readlines(f)
+    end |> a -> parse(Int, a[1])
 end
 
 
-for file in filter((fs) -> occursin(r"\Ainput_clustering1.", fs),
-                   cd(readdir, "$(TF_DIR)"))
+for file in filter((fs) -> occursin(r"\Ainput_clustering1.", fs), cd(readdir, "$(TF_DIR)"))
 
-  ifile = replace(file, r"\Ainput_" => s"output_")
-  exp_value = read_sol("$(TF_DIR)/$(ifile)")
-  ug = from_file("$(TF_DIR)/$(file)", UnGraph{Int, Int}; T1=Int, T2=Int, cache_edges=true)
+    ifile = replace(file, r"\Ainput_" => s"output_")
+    exp_value = read_sol("$(TF_DIR)/$(ifile)")
+    ug = from_file(
+        "$(TF_DIR)/$(file)",
+        UnGraph{Int,Int};
+        T1 = Int,
+        T2 = Int,
+        cache_edges = true,
+    )
 
-  @testset "(uf) kruskal MST on: $(file)" begin
-    @test calc_clusters(ug, K) == exp_value
-  end
+    @testset "(uf) kruskal MST on: $(file)" begin
+        @test calc_clusters(ug, K) == exp_value
+    end
 end

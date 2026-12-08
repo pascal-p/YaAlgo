@@ -9,51 +9,50 @@ const TF_DIR = "./testfiles"
 const FILE_PATTERN = r"\Ainput_random_(40)_(200)\.txt"
 
 function gen_adj(ifile::String)
-  Dict(
-    [x[1] => x[2:end] for x ∈ slurp("$(TF_DIR)/$(ifile)")]
-  )
+    Dict([x[1] => x[2:end] for x ∈ slurp("$(TF_DIR)/$(ifile)")])
 end
 
-get_files_from_dir(dir=TF_DIR) = filter((fs) -> occursin(FILE_PATTERN, fs), cd(readdir, dir))
+get_files_from_dir(dir = TF_DIR) =
+    filter((fs) -> occursin(FILE_PATTERN, fs), cd(readdir, dir))
 
 for infile ∈ get_files_from_dir()
-  # extract expected answer from filename
-  m = match(FILE_PATTERN, infile)
-  n₁, n₂ = map(s -> parse(Int, s), m.captures)
+    # extract expected answer from filename
+    m = match(FILE_PATTERN, infile)
+    n₁, n₂ = map(s -> parse(Int, s), m.captures)
 
-  @testset "mincut file: $(infile)" begin
-    file = replace(infile, r"\Ainput_" => s"output_")
-    exp_k = read_sol("$(TF_DIR)/$(file)")
-    # seed = 801  # re-seed each time
-    adj_list = gen_adj(infile)
-    gr = UnGraph{Int}(adj_list)
+    @testset "mincut file: $(infile)" begin
+        file = replace(infile, r"\Ainput_" => s"output_")
+        exp_k = read_sol("$(TF_DIR)/$(file)")
+        # seed = 801  # re-seed each time
+        adj_list = gen_adj(infile)
+        gr = UnGraph{Int}(adj_list)
 
-    ## how many times to run the mincut algorithm using different seeds
-    n = if n₂ ≤ 10
-      50
-    elseif n₂ ≤ 20
-      150
-    elseif n₂ ≤ 25
-      250
-    elseif n₂ ≤ 50
-      500
-    elseif n₂ ≤ 75
-      600
-    elseif n₂ ≤ 125
-      900
-    elseif n₂ ≤ 150
-      1200
-    elseif n₂ ≤ 175
-      1500
-    else # ≥ 200
-      # n₁ == 40 && (seed = 799)
-      2000
+        ## how many times to run the mincut algorithm using different seeds
+        n = if n₂ ≤ 10
+            50
+        elseif n₂ ≤ 20
+            150
+        elseif n₂ ≤ 25
+            250
+        elseif n₂ ≤ 50
+            500
+        elseif n₂ ≤ 75
+            600
+        elseif n₂ ≤ 125
+            900
+        elseif n₂ ≤ 150
+            1200
+        elseif n₂ ≤ 175
+            1500
+        else # ≥ 200
+            # n₁ == 40 && (seed = 799)
+            2000
+        end
+
+        # (k, _) = runner(gr; n=n, seed=seed)
+        (k, _) = runner(gr; n = n) # no seed
+        @test k == exp_k
     end
-
-    # (k, _) = runner(gr; n=n, seed=seed)
-    (k, _) = runner(gr; n=n) # no seed
-    @test k == exp_k
-  end
 end
 
 

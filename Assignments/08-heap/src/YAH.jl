@@ -1,12 +1,10 @@
 module YAH
-  # Yet Another Heap ADT
-  # import Base: isempty, size
+# Yet Another Heap ADT
+# import Base: isempty, size
 
-  export Heap, MinHeap, MaxHeap
+export Heap, MinHeap, MaxHeap
 
-  export size, isempty, peek, map_ix,
-    insert!, delete!, heapify!, extract_min!,
-    extract_max!
+export size, isempty, peek, map_ix, insert!, delete!, heapify!, extract_min!, extract_max!
 
-  include("./heap.jl")
+include("./heap.jl")
 end

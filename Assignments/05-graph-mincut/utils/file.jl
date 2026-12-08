@@ -1,16 +1,16 @@
 function slurp(ifile)
-  open(ifile) do f
-    readlines(f)
-  end |>
-    a -> map(s -> split(strip(s), r"\s+"), a) |>
-    a -> map(xa -> map(s -> parse(Int, s), xa), a)
+    open(ifile) do f
+        readlines(f)
+    end |>
+    a ->
+        map(s -> split(strip(s), r"\s+"), a) |>
+        a -> map(xa -> map(s -> parse(Int, s), xa), a)
 end
 
 function read_sol(ifile)
-  open(ifile) do f
-    readlines(f)
-  end |>
-    f -> parse(Int, f[1])
+    open(ifile) do f
+        readlines(f)
+    end |> f -> parse(Int, f[1])
 end
 
 # karger_mincut.txt

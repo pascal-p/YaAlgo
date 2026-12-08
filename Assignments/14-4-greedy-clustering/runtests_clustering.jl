@@ -34,33 +34,33 @@ const TF_DIR = "./testfiles"
 #
 
 function read_sol(ifile)
-  open(ifile) do f
-    readlines(f)
-  end |> a -> parse(Int, a[1])
+    open(ifile) do f
+        readlines(f)
+    end |> a -> parse(Int, a[1])
 end
 
 
-for file in filter((fs) -> occursin(r"\Ainput_random_\d+_\d+_\d+\.", fs),
-                   cd(readdir, "$(TF_DIR)"))
+for file in
+    filter((fs) -> occursin(r"\Ainput_random_\d+_\d+_\d+\.", fs), cd(readdir, "$(TF_DIR)"))
 
-  ifile = replace(file, r"\Ainput_" => s"output_")
-  exp_value = read_sol("$(TF_DIR)/$(ifile)")
+    ifile = replace(file, r"\Ainput_" => s"output_")
+    exp_value = read_sol("$(TF_DIR)/$(ifile)")
 
-  @testset "clustering on: $(file)" begin
-    @time @test det_n_clusters("$(TF_DIR)/$(file)") == exp_value
-  end
+    @testset "clustering on: $(file)" begin
+        @time @test det_n_clusters("$(TF_DIR)/$(file)") == exp_value
+    end
 end
 
 ## challenge file is "$(TF_DIR)/test_clustering_big.txt"
-for file in filter((fs) -> occursin(r"\Ainput_clustering_big.txt", fs),
-                   cd(readdir, "$(TF_DIR)"))
+for file in
+    filter((fs) -> occursin(r"\Ainput_clustering_big.txt", fs), cd(readdir, "$(TF_DIR)"))
 
-  ifile = replace(file, r"\Ainput_" => s"output_")
-  exp_value = read_sol("$(TF_DIR)/$(ifile)")
+    ifile = replace(file, r"\Ainput_" => s"output_")
+    exp_value = read_sol("$(TF_DIR)/$(ifile)")
 
-  @testset "clustering on: $(file)" begin
-    @time @test det_n_clusters("$(TF_DIR)/$(file)") == exp_value
-  end
+    @testset "clustering on: $(file)" begin
+        @time @test det_n_clusters("$(TF_DIR)/$(file)") == exp_value
+    end
 end
 
 #

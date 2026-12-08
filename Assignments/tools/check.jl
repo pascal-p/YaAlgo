@@ -200,7 +200,8 @@ function run_single_test_subprocess(
     quiet::Bool = false,
 )
     julia_exe = Base.julia_cmd()[1]
-    cmd = Cmd(`$julia_exe --project=$assign_root $test_file`; dir = proj_dir)
+    color_flag = quiet ? "--color=no" : "--color=yes"
+    cmd = Cmd(`$julia_exe $color_flag --project=$assign_root $test_file`; dir = proj_dir)
     out = Pipe()
     err = Pipe()
     proc = run(pipeline(cmd, stdout = out, stderr = err), wait = false)
@@ -227,6 +228,11 @@ function run_single_test_subprocess(
     elapsed = round(time() - start_t; digits = 2)
     stdout_str = fetch(out_task)
     stderr_str = fetch(err_task)
+
+    if !quiet
+        !isempty(strip(stdout_str)) && print(stdout_str)
+        !isempty(strip(stderr_str)) && print(stderr, stderr_str)
+    end
 
     if timed_out
         !quiet && println("  TIMEOUT (", elapsed, "s): ", basename(test_file))

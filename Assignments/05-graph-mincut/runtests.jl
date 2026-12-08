@@ -9,44 +9,80 @@ const TF_DIR = "./testfiles"
 
 
 @testset "100 samples on a simple graph" begin
-  gr = UnGraph{Int}(Dict(1 => [2, 3], 2 => [1, 3, 4], 3 => [1, 2, 4], 4 => [2, 3]))
-  (k, ) = runner(gr)
+    gr = UnGraph{Int}(Dict(1 => [2, 3], 2 => [1, 3, 4], 3 => [1, 2, 4], 4 => [2, 3]))
+    (k,) = runner(gr)
 
-  @test k == 2  # min == 2
+    @test k == 2  # min == 2
 end
 
 @testset "100 samples on a simple graph" begin
-  gr = UnGraph{Int}(Dict(1 => [2, 3, 4], 2 => [1, 3, 4, 5], 3 => [1, 2, 4, 5, 6],
-                         4 => [1, 2, 3, 5, 6], 5 => [2, 3, 4, 6], 6 => [3, 4, 5]))
-  (k, ) = runner(gr; n=100)
+    gr = UnGraph{Int}(
+        Dict(
+            1 => [2, 3, 4],
+            2 => [1, 3, 4, 5],
+            3 => [1, 2, 4, 5, 6],
+            4 => [1, 2, 3, 5, 6],
+            5 => [2, 3, 4, 6],
+            6 => [3, 4, 5],
+        ),
+    )
+    (k,) = runner(gr; n = 100)
 
-  @test k == 3  # min == 3
+    @test k == 3  # min == 3
 end
 
 @testset "100 samples on another simple graph" begin
-  gr = UnGraph{Int}(Dict(1 => [2, 3], 2 => [1, 3, 4, 5], 3 => [1, 2], 4 => [2, 5, 6],
-                         5 => [2, 4, 6], 6 => [4, 5]))
-  (k, ) = runner(gr; n=100)
+    gr = UnGraph{Int}(
+        Dict(
+            1 => [2, 3],
+            2 => [1, 3, 4, 5],
+            3 => [1, 2],
+            4 => [2, 5, 6],
+            5 => [2, 4, 6],
+            6 => [4, 5],
+        ),
+    )
+    (k,) = runner(gr; n = 100)
 
-  @test k == 2  # min == 2
+    @test k == 2  # min == 2
 end
 
 @testset "1000 samples on another simple graph" begin
-  gr = UnGraph{Int}(Dict(1 => [3, 5, 7, 8], 2 => [3, 4, 8, 6], 3 => [1, 8, 2, 4, 7], 4 => [2, 3, 7],
-                         5 => [1, 7, 8, 6], 6 => [2, 8, 5], 7 => [1, 3, 4, 5], 8 => [1, 3, 2, 6, 5]))
+    gr = UnGraph{Int}(
+        Dict(
+            1 => [3, 5, 7, 8],
+            2 => [3, 4, 8, 6],
+            3 => [1, 8, 2, 4, 7],
+            4 => [2, 3, 7],
+            5 => [1, 7, 8, 6],
+            6 => [2, 8, 5],
+            7 => [1, 3, 4, 5],
+            8 => [1, 3, 2, 6, 5],
+        ),
+    )
 
-  (k, ) = runner(gr; n=1_000)
+    (k,) = runner(gr; n = 1_000)
 
-  @test k == 3  # min == 3
+    @test k == 3  # min == 3
 end
 
 @testset "1000 samples on another simple graph" begin
-  gr = UnGraph{Int}(Dict(1 => [3, 5, 8], 2 => [3, 4, 8, 6], 3 => [1, 8, 2, 4, 7], 4 => [2, 3, 7],
-                         5 => [1, 8, 6], 6 => [2, 8, 5], 7 => [3, 4], 8 => [1, 3, 2, 6, 5]))
+    gr = UnGraph{Int}(
+        Dict(
+            1 => [3, 5, 8],
+            2 => [3, 4, 8, 6],
+            3 => [1, 8, 2, 4, 7],
+            4 => [2, 3, 7],
+            5 => [1, 8, 6],
+            6 => [2, 8, 5],
+            7 => [3, 4],
+            8 => [1, 3, 2, 6, 5],
+        ),
+    )
 
-  (k, ) = runner(gr; n=1_000)
+    (k,) = runner(gr; n = 1_000)
 
-  @test k == 2  # min == 2
+    @test k == 2  # min == 2
 end
 
 #  10 runs => 9s

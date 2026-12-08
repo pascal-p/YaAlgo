@@ -41,113 +41,111 @@ TrieNode{Int64}('\0', 12, TrieNode{Int64}('A', 5, nothing, nothing), TrieNode{In
 
 """
 
-function build_trie(tfreq::Vector{T}) where T
-  n = length(tfreq)
-  @assert n > 1 "length of frequency (input) table must be > 1"
+function build_trie(tfreq::Vector{T}) where {T}
+    n = length(tfreq)
+    @assert n > 1 "length of frequency (input) table must be > 1"
 
-  radix_sort!(tfreq)
-  q₁ = Q{TPair{T}}(n)
-  q₂ = Q{TPair{T}}(n ÷ 2)
+    radix_sort!(tfreq)
+    q₁ = Q{TPair{T}}(n)
+    q₂ = Q{TPair{T}}(n ÷ 2)
 
-  for ix in 1:n
-    freq = tfreq[ix]
-    tnode = TrieNode{T}("\\$(ix)", freq)
-    enqueue!(q₁, make_pair(freq, tnode))
-  end
-
-  @assert length(q₁) == n
-
-  # 1st time
-  (k₁, x) = dequeue!(q₁)
-  (k₂, y) = dequeue!(q₁)
-
-  while true
-    enqueue_node!(q₂, (k₁, x), (k₂, y))
-    isempty(q₁) && break
-
-    # next
-    (k₁, x) = first(q₁).key < first(q₂).key ? dequeue!(q₁) : dequeue!(q₂)
-
-    if !isempty(q₁) && !isempty(q₂)
-      (k₂, y) = first(q₁).key < first(q₂).key ? dequeue!(q₁) : dequeue!(q₂)
-    elseif isempty(q₁) && !isempty(q₂)
-      (k₂, y) = dequeue!(q₂)
-    else
-      (k₂, y) = dequeue!(q₁)
+    for ix = 1:n
+        freq = tfreq[ix]
+        tnode = TrieNode{T}("\\$(ix)", freq)
+        enqueue!(q₁, make_pair(freq, tnode))
     end
-  end
-  @assert isempty(q₁) "q₁ should be empty"
 
-  while length(q₂) > 1
-    (k₁, x) = dequeue!(q₂)
-    (k₂, y) = dequeue!(q₂)
-    enqueue_node!(q₂, (k₁, x), (k₂, y))
-  end
-  @assert length(q₂) == 1 "q₂ should be of length 1"
+    @assert length(q₁) == n
 
-  return dequeue!(q₂).value
+    # 1st time
+    (k₁, x) = dequeue!(q₁)
+    (k₂, y) = dequeue!(q₁)
+
+    while true
+        enqueue_node!(q₂, (k₁, x), (k₂, y))
+        isempty(q₁) && break
+
+        # next
+        (k₁, x) = first(q₁).key < first(q₂).key ? dequeue!(q₁) : dequeue!(q₂)
+
+        if !isempty(q₁) && !isempty(q₂)
+            (k₂, y) = first(q₁).key < first(q₂).key ? dequeue!(q₁) : dequeue!(q₂)
+        elseif isempty(q₁) && !isempty(q₂)
+            (k₂, y) = dequeue!(q₂)
+        else
+            (k₂, y) = dequeue!(q₁)
+        end
+    end
+    @assert isempty(q₁) "q₁ should be empty"
+
+    while length(q₂) > 1
+        (k₁, x) = dequeue!(q₂)
+        (k₂, y) = dequeue!(q₂)
+        enqueue_node!(q₂, (k₁, x), (k₂, y))
+    end
+    @assert length(q₂) == 1 "q₂ should be of length 1"
+
+    return dequeue!(q₂).value
 end
 
 function from_file(infile::String, DT::DataType)::Vector{DT}
-  try
-    local nsymb, ix, tfreq
+    try
+        local nsymb, ix, tfreq
 
-    open(infile, "r") do fh
-      for line in eachline(fh)
-        ## read only first line, where we expect 1 Integer ≡ num. of symbols
-        a = split(line, r"\s+")
-        nsymb = parse(Int, strip(a[1]))
-        break
-      end
+        open(infile, "r") do fh
+            for line in eachline(fh)
+                ## read only first line, where we expect 1 Integer ≡ num. of symbols
+                a = split(line, r"\s+")
+                nsymb = parse(Int, strip(a[1]))
+                break
+            end
 
-      tfreq = Vector{DT}(undef, nsymb) # Dict{UCS, DT}()
-      for (ix, line) in enumerate(eachline(fh))
-        a = split(line, r"\s+")
-        tfreq[ix] = parse(DT, strip(a[1]))
-        # tfreq["s_$(ix)"] = f
-      end
+            tfreq = Vector{DT}(undef, nsymb) # Dict{UCS, DT}()
+            for (ix, line) in enumerate(eachline(fh))
+                a = split(line, r"\s+")
+                tfreq[ix] = parse(DT, strip(a[1]))
+                # tfreq["s_$(ix)"] = f
+            end
+        end
+        return tfreq
+
+    catch err
+        println("Intercepted error: $(err)")
+        exit(1)
     end
-    return tfreq
-
-  catch err
-    println("Intercepted error: $(err)")
-    exit(1)
-  end
 end
 
-function enqueue_node!(q₂::Q{TPair{T}}, p₁, p₂) where T
-  (k₁, x) = p₁
-  (k₂, y) = p₂
+function enqueue_node!(q₂::Q{TPair{T}}, p₁, p₂) where {T}
+    (k₁, x) = p₁
+    (k₂, y) = p₂
 
-  if k₁ == k₂
-    string(key(x)) > string(key(y)) && ((x, y) = (y, x))
-  end
+    if k₁ == k₂
+        string(key(x)) > string(key(y)) && ((x, y) = (y, x))
+    end
 
-  nfreq = freq(x) + freq(y)
-  pnode = TrieNode{T}(nfreq; l=x, r=y)
-  enqueue!(q₂, make_pair(nfreq, pnode))
+    nfreq = freq(x) + freq(y)
+    pnode = TrieNode{T}(nfreq; l = x, r = y)
+    enqueue!(q₂, make_pair(nfreq, pnode))
 end
 
 ##
 ## for challenge
 ##
 function huffman(infile::String, DT::DataType)
-  st = from_file(infile, DT) |>
-    tfreq -> build_trie(tfreq) |>
-    trie -> build_code(trie)
+    st = from_file(infile, DT) |> tfreq -> build_trie(tfreq) |> trie -> build_code(trie)
 
-  min_len_cw, max_len_cw = typemax(DT), typemin(DT)
+    min_len_cw, max_len_cw = typemax(DT), typemin(DT)
 
-  for k in keys(st)
-    len = length(st[k])
-    if len < min_len_cw
-      min_len_cw = len
-    elseif len > max_len_cw
-      max_len_cw = len
+    for k in keys(st)
+        len = length(st[k])
+        if len < min_len_cw
+            min_len_cw = len
+        elseif len > max_len_cw
+            max_len_cw = len
+        end
     end
-  end
 
-  return (min_len_cw, max_len_cw)
+    return (min_len_cw, max_len_cw)
 end
 
 ## Challenge:

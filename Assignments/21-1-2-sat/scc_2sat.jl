@@ -33,82 +33,82 @@ using YAG_SCC
 
 
 function solve_2sat(infile::String, DT::DataType)
-  g = load_data(infile, DT)
+    g = load_data(infile, DT)
 
-  (scc_g, _) = calc_scc(g)
+    (scc_g, _) = calc_scc(g)
 
-  assign::Vector{Bool} = fill(false, v(g) ÷ 2)
-  n = DT(v(g) ÷ 2)
-  for ix ∈ one(DT):n
-    id(scc_g, ix) == id(scc_g, ix + n)  && (return (false, nothing))
+    assign::Vector{Bool} = fill(false, v(g) ÷ 2)
+    n = DT(v(g) ÷ 2)
+    for ix ∈ one(DT):n
+        id(scc_g, ix) == id(scc_g, ix + n) && (return (false, nothing))
 
-    assign[ix] = id(scc_g, ix) < id(scc_g, ix + n)
-  end
+        assign[ix] = id(scc_g, ix) < id(scc_g, ix + n)
+    end
 
-  return (true, assign)
+    return (true, assign)
 end
 
-function calc_scc(g::DiGraph{T}) where T
-  scc_g = SCC{T}(g)
-  return (scc_g, g)
+function calc_scc(g::DiGraph{T}) where {T}
+    scc_g = SCC{T}(g)
+    return (scc_g, g)
 end
 
 function load_data(infile::String, DT::DataType)
-  local g, n, m
+    local g, n, m
 
-  open(infile, "r") do fh
-    for line in eachline(fh)  ## read only first line
-      a = split(line, r"\s+")
-      if length(a) > 1
-        n, m = map(x -> parse(Int, strip(x)), a)
-      else
-        n = parse(Int, strip(a[1]))
-        m = nothing
-      end
-      break
+    open(infile, "r") do fh
+        for line in eachline(fh)  ## read only first line
+            a = split(line, r"\s+")
+            if length(a) > 1
+                n, m = map(x -> parse(Int, strip(x)), a)
+            else
+                n = parse(Int, strip(a[1]))
+                m = nothing
+            end
+            break
+        end
+
+        g = DiGraph{DT}(2n)
+
+        ## read: edge by edge
+        for line in eachline(fh)
+            u, v = map(x -> parse(DT, strip(x)), split(line))
+            add_edge_to_graph(g, u, v)
+        end
     end
 
-    g = DiGraph{DT}(2n)
-
-    ## read: edge by edge
-    for line in eachline(fh)
-      u, v = map(x -> parse(DT, strip(x)), split(line))
-      add_edge_to_graph(g, u, v)
+    @assert v(g) == 2n "Expected number of vertices to be $(2n), got: $(v(g))"
+    if m != nothing
+        # FIXME
+        @assert e(g) == 2m "Expected number of edges to be $(2m), got: $(e(g))"
     end
-  end
 
-  @assert v(g) == 2n "Expected number of vertices to be $(2n), got: $(v(g))"
-  if m != nothing
-    # FIXME
-    @assert e(g) == 2m "Expected number of edges to be $(2m), got: $(e(g))"
-  end
-
-  return g
+    return g
 end
 
 
-function add_edge_to_graph(g::DiGraph{T}, u₀::T, u₁::T) where T
-  n = T(v(g) ÷ 2)
+function add_edge_to_graph(g::DiGraph{T}, u₀::T, u₁::T) where {T}
+    n = T(v(g) ÷ 2)
 
-  if u₀ > 0 && u₁ > 0            ## ≡ u₀ ∨ u₁
-    add_edge(g, u₀ + n, u₁)      ## ≡ ¬u₀ → u₁
-    add_edge(g, u₁ + n, u₀)      ## ≡ ¬u₁ → u₀
+    if u₀ > 0 && u₁ > 0            ## ≡ u₀ ∨ u₁
+        add_edge!(g, u₀ + n, u₁)      ## ≡ ¬u₀ → u₁
+        add_edge!(g, u₁ + n, u₀)      ## ≡ ¬u₁ → u₀
     # println(">1> u₀:$(u₀), u₁:$(u₁) - edge: $(u₀ + n) →  $(u₁) / edge: $(u₁ + n) → $(u₀)")
 
-  elseif u₀ < 0 && u₁ > 0        ## ≡ ¬u₀ ∨ u₁
-    add_edge(g, -u₀, u₁)         ## ≡ u₀ → u₁
-    add_edge(g, u₁ + n, -u₀ + n) ## ≡ ¬u₁ → ¬u₀
+    elseif u₀ < 0 && u₁ > 0        ## ≡ ¬u₀ ∨ u₁
+        add_edge!(g, -u₀, u₁)         ## ≡ u₀ → u₁
+        add_edge!(g, u₁ + n, -u₀ + n) ## ≡ ¬u₁ → ¬u₀
     # println(">2> u₀:$(u₀), u₁:$(u₁) - edge: $(-u₀) →  $(u₁) / edge: $(u₁ + n) → $(-u₀ + n)")
 
-  elseif u₀ < 0 && u₁ < 0        ## ≡ ¬u₀ ∨ ¬u₁
-    add_edge(g, -u₀, -u₁ + n)    ## ≡ u₀ → ¬u₁
-    add_edge(g, -u₁, -u₀ + n)    ## ≡ u₁ → ¬u₀
+    elseif u₀ < 0 && u₁ < 0        ## ≡ ¬u₀ ∨ ¬u₁
+        add_edge!(g, -u₀, -u₁ + n)    ## ≡ u₀ → ¬u₁
+        add_edge!(g, -u₁, -u₀ + n)    ## ≡ u₁ → ¬u₀
     # println(">3> u₀:$(u₀), u₁:$(u₁) - edge: $(-u₀) →  $(-u₁ + n) / edge: $(-u₁) → $(-u₀ + n)")
 
-  else   ## u₀ ≥ 0 && u₁ ≤ 0     ## ≡ u₀ ∨ ¬u₁
-    add_edge(g, u₀ + n, -u₁ + n) ## ≡ ¬u₀ → ¬u₁
-    add_edge(g, -u₁, u₀)         ## ≡ u₁ → u₀
-    # println(">4> u₀:$(u₀), u₁:$(u₁) - edge: $(u₀ + n) →  $(-u₁ + n) / edge: $(-u₁) → $(u₀)")
+    else   ## u₀ ≥ 0 && u₁ ≤ 0     ## ≡ u₀ ∨ ¬u₁
+        add_edge!(g, u₀ + n, -u₁ + n) ## ≡ ¬u₀ → ¬u₁
+        add_edge!(g, -u₁, u₀)         ## ≡ u₁ → u₀
+        # println(">4> u₀:$(u₀), u₁:$(u₁) - edge: $(u₀ + n) →  $(-u₁ + n) / edge: $(-u₁) → $(u₀)")
 
-  end
+    end
 end

@@ -2,19 +2,21 @@ include("./knapsack_dp.jl")
 
 const TF_DIR = "./testfiles"
 
-for file in filter((fs) -> occursin(r"\Ainput_random_[34]\d_\d+_\d+.txt", fs),
-                   cd(readdir, "$(TF_DIR)"))
+for file in filter(
+    (fs) -> occursin(r"\Ainput_random_[34]\d_\d+_\d+.txt", fs),
+    cd(readdir, "$(TF_DIR)"),
+)
 
 
-  (items, capa) = from_file("$(TF_DIR)/$(file)", T_Int, T_Int)
-  println("knapsack iter bottom/up $(file)")
-  @time knapsack_iter(items, capa)
+    (items, capa) = from_file("$(TF_DIR)/$(file)", T_Int, T_Int)
+    println("knapsack iter bottom/up $(file)")
+    @time knapsack_iter(items, capa)
 
-  (items, capa) = from_file("$(TF_DIR)/$(file)", T_Int, T_Int)
-  println("knapsack rec-memo top/down $(file)")
-  @time knapsack_rec_memo(items, capa)
+    (items, capa) = from_file("$(TF_DIR)/$(file)", T_Int, T_Int)
+    println("knapsack rec-memo top/down $(file)")
+    @time knapsack_rec_memo(items, capa)
 
-  println()
+    println()
 end
 
 # knapsack iter bottom/up input_random_36_100000_2000.txt

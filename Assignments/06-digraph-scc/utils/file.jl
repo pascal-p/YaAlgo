@@ -21,47 +21,49 @@
   5 1 2 3
 """
 function convert(infile::String, outfile::String, nv::Int)
-  fho = open(outfile, "w")
-  nrl, nwl = 0, 0
-  try
-    write(fho, string(nv, "\n"))
-    nwl += 1
-    p_orig, lst = 0, []
+    fho = open(outfile, "w")
+    nrl, nwl = 0, 0
+    try
+        write(fho, string(nv, "\n"))
+        nwl += 1
+        p_orig, lst = 0, []
 
-    open(infile, "r") do fhi
-      for line in eachline(fhi)
-        nrl += 1
-        (orig, dest) = split(line) # over space
+        open(infile, "r") do fhi
+            for line in eachline(fhi)
+                nrl += 1
+                (orig, dest) = split(line) # over space
 
-        orig = parse(Int, orig)
-        if orig == p_orig
-          push!(lst, dest)
-        else                       # orig != p_orig
-          length(lst) > 0 && ((nwl, lst) = writeto(fho, p_orig, lst, nwl))
-          while orig - p_orig > 1
-            p_orig += 1
-            write(fho, string(p_orig, "\n"))
-            nwl += 1
-          end
+                orig = parse(Int, orig)
+                if orig == p_orig
+                    push!(lst, dest)
+                else                       # orig != p_orig
+                    length(lst) > 0 && ((nwl, lst) = writeto(fho, p_orig, lst, nwl))
+                    while orig - p_orig > 1
+                        p_orig += 1
+                        write(fho, string(p_orig, "\n"))
+                        nwl += 1
+                    end
 
-          p_orig = orig            # next origin vertex
-          nv += 1
-          push!(lst, dest)
+                    p_orig = orig            # next origin vertex
+                    nv += 1
+                    push!(lst, dest)
+                end
+            end
         end
-      end
+
+        # flush last line
+        length(lst) > 0 && ((nwl, lst) = writeto(fho, p_orig, lst, nwl))
+        println(
+            "$(infile) was converted to $(outfile) / $(nrl) lines read / $(nwl) lines written",
+        )
+
+    catch err
+        println("Intercepted error: $(err)")
+        exit(1)
+
+    finally
+        close(fho)
     end
-
-    # flush last line
-    length(lst) > 0 && ((nwl, lst) = writeto(fho, p_orig, lst, nwl))
-    println("$(infile) was converted to $(outfile) / $(nrl) lines read / $(nwl) lines written")
-
-  catch err
-    println("Intercepted error: $(err)")
-    exit(1)
-
-  finally
-    close(fho)
-  end
 end
 
 
@@ -87,69 +89,71 @@ end
 ...
 """
 function convert_ewg(infile::String, outfile::String)
-  nrl, nwl = 0, 0  # read lines / written lines
-  local fho
+    nrl, nwl = 0, 0  # read lines / written lines
+    local fho
 
-  #try
+    #try
     fho = open(outfile, "w")
 
     p_orig, lst, nv = 0, [], 0
     open(infile, "r") do fhi
-      for line in eachline(fhi)
-        nv = parse(Int, strip(split(line)[1]))
-        nrl += 1
-        break
-      end
-
-      write(fho, string(nv, "\n"))  ## copy num. of vertices
-      nwl += 1
-
-      for line in eachline(fhi)
-        nrl += 1
-        (s_orig, s_dest, s_weight) = split(strip(line))
-
-        orig = parse(Int, s_orig) + 1  ## bump every vertex by 1
-        dest = parse(Int, s_dest) + 1
-
-        if orig == p_orig # same origin
-          push!(lst, (string(dest), s_weight))
-
-        else
-          if length(lst) > 0    ## change of origin, write to dest file and reset
-            nwl = writeto_ewg(fho, p_orig, lst, nwl)
-            lst = []
-          end
-
-          # first item in lst
-          push!(lst, (string(dest), s_weight))
-          p_orig = orig
+        for line in eachline(fhi)
+            nv = parse(Int, strip(split(line)[1]))
+            nrl += 1
+            break
         end
-      end  ## for
+
+        write(fho, string(nv, "\n"))  ## copy num. of vertices
+        nwl += 1
+
+        for line in eachline(fhi)
+            nrl += 1
+            (s_orig, s_dest, s_weight) = split(strip(line))
+
+            orig = parse(Int, s_orig) + 1  ## bump every vertex by 1
+            dest = parse(Int, s_dest) + 1
+
+            if orig == p_orig # same origin
+                push!(lst, (string(dest), s_weight))
+
+            else
+                if length(lst) > 0    ## change of origin, write to dest file and reset
+                    nwl = writeto_ewg(fho, p_orig, lst, nwl)
+                    lst = []
+                end
+
+                # first item in lst
+                push!(lst, (string(dest), s_weight))
+                p_orig = orig
+            end
+        end  ## for
     end    ## open
 
     length(lst) > 0 && (nwl = writeto_ewg(fho, p_orig, lst, nwl))
-    println("$(infile) was converted to $(outfile) / $(nrl) lines read / $(nwl) lines written")
+    println(
+        "$(infile) was converted to $(outfile) / $(nrl) lines read / $(nwl) lines written",
+    )
 
-  #catch err
-  #  println("Intercepted error: $(err)")
-  #  exit(1)
+    #catch err
+    #  println("Intercepted error: $(err)")
+    #  exit(1)
 
-  #finally
-  #  close(fho)
-  #end
+    #finally
+    #  close(fho)
+    #end
 end
 
 
 ## convert("tests/problem8.10.txt", "tests/foo.txt", 875714)
 
 function writeto(fho, p_orig, lst, nwl)
-  write(fho, "$(p_orig) $(join(lst, ' '))\n")
-  nwl += 1
-  return (nwl, [])
+    write(fho, "$(p_orig) $(join(lst, ' '))\n")
+    nwl += 1
+    return (nwl, [])
 end
 
 function writeto_ewg(fho, p_orig, lst, nwl)
-  ary = map(t -> string(t[1], ",", t[2]), lst)
-  write(fho, "$(p_orig) $(join(ary, ' '))\n")
-  nwl += 1
+    ary = map(t -> string(t[1], ",", t[2]), lst)
+    write(fho, "$(p_orig) $(join(ary, ' '))\n")
+    nwl += 1
 end

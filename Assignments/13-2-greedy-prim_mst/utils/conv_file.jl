@@ -25,59 +25,60 @@ To:
 
 """
 
-const mapping = Dict{String, Int}("large_ewg.txt" => 100_000_000, "medium_ewg.txt" => 100_000)
+const mapping =
+    Dict{String,Int}("large_ewg.txt" => 100_000_000, "medium_ewg.txt" => 100_000)
 
 function convert(infile::String, outfile::String, path::String)
-  fact = if infile == "large_ewg.txt" || infile == "medium_ewg.txt"
-    mapping[infile]
-  else
-    throw(ArgumentError("$(infile) not managed!"))
-  end
-
-  local fho
-  every = 5000
-  buffer = Vector{String}(undef, every)
-  try
-    fho = open(string(path, "/", outfile), "w")
-    open(string(path, "/", infile), "r") do fhi
-
-      ## read the first line only and write as is in output
-      for line in eachline(fhi)
-        write(fho, string(line, "\n"))
-        break
-      end
-
-      # expecting 3 tokens 2 int 1 float space separated
-      nline = 1
-      for line in eachline(fhi)
-        a = split(line, r"\s+")
-
-        x, y = map(s -> parse(Int, s), a[1:2])
-        c = floor(Int, parse(Float64, a[end]) * fact)  # no overflow expected
-        buffer[nline] = "$(x + 1) $(y + 1) $(c)\n" # buffer = string(buffer, "$(x + 1) $(y + 1) $(c)\n")
-        nline += 1
-
-        if nline > 5000
-          write(fho, join(buffer, ""))
-          nline = 1
-        end
-      end
-
-      if nline > 0
-        write(fho, join(buffer[1:nline-1], ""))
-        nline = 1
-      end
+    fact = if infile == "large_ewg.txt" || infile == "medium_ewg.txt"
+        mapping[infile]
+    else
+        throw(ArgumentError("$(infile) not managed!"))
     end
-    println("Done - file $(infile) converted to $(outfile) - check in $(path)")
 
-  catch err
-    println("Intercepted error: $(err)")
-    exit(1)
+    local fho
+    every = 5000
+    buffer = Vector{String}(undef, every)
+    try
+        fho = open(string(path, "/", outfile), "w")
+        open(string(path, "/", infile), "r") do fhi
 
-  finally
-    close(fho)
+            ## read the first line only and write as is in output
+            for line in eachline(fhi)
+                write(fho, string(line, "\n"))
+                break
+            end
 
-  end
+            # expecting 3 tokens 2 int 1 float space separated
+            nline = 1
+            for line in eachline(fhi)
+                a = split(line, r"\s+")
+
+                x, y = map(s -> parse(Int, s), a[1:2])
+                c = floor(Int, parse(Float64, a[end]) * fact)  # no overflow expected
+                buffer[nline] = "$(x + 1) $(y + 1) $(c)\n" # buffer = string(buffer, "$(x + 1) $(y + 1) $(c)\n")
+                nline += 1
+
+                if nline > 5000
+                    write(fho, join(buffer, ""))
+                    nline = 1
+                end
+            end
+
+            if nline > 0
+                write(fho, join(buffer[1:(nline-1)], ""))
+                nline = 1
+            end
+        end
+        println("Done - file $(infile) converted to $(outfile) - check in $(path)")
+
+    catch err
+        println("Intercepted error: $(err)")
+        exit(1)
+
+    finally
+        close(fho)
+
+    end
 end
 
 # REPL usage

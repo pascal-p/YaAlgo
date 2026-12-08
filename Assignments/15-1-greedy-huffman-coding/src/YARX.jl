@@ -1,7 +1,7 @@
 module YARX
-  ## Yet Another Radix sort impl.
+## Yet Another Radix sort impl.
 
-  export radix_sort!
+export radix_sort!
 
-  include("./radix_sort.jl")
+include("./radix_sort.jl")
 end

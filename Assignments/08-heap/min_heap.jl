@@ -7,7 +7,7 @@ mutable struct MinHeap{T}
     h::Vector{T}
     last_ix::Int                  # index to next free position in the heap
 
-    MinHeap{T}(n::Int=4) where {T} = new(zeros(T, n), 1)
+    MinHeap{T}(n::Int = 4) where {T} = new(zeros(T, n), 1)
 end
 
 size(self::MinHeap)::Int = length(self.h)
@@ -33,7 +33,7 @@ end
 function extract_min!(self::MinHeap{T})::T where {T}
     # 0. check
     self.last_ix ≤ 1 && throw(ArgumentError("empty heap!"))
-    self.last_ix < (size(self) ÷ 2) && resize!(self; incr=false)
+    self.last_ix < (size(self) ÷ 2) && resize!(self; incr = false)
 
     root = self.h[1]
 
@@ -50,7 +50,7 @@ end
 
 function heapify(a::Vector{T}) where {T}
     n = length(a)
-    for k ∈ n÷2:-1:1
+    for k ∈ (n÷2):-1:1
         buble_down!(a, k)
     end
 end
@@ -100,7 +100,7 @@ function buble_down!(self::MinHeap{T}, k::T) where {T}
     end
 end
 
-function resize!(self::MinHeap{T}; incr=true) where {T}
+function resize!(self::MinHeap{T}; incr = true) where {T}
     n = size(self)
     nsize = incr ? 2n : floor(Int, n * 0.75)
 

@@ -1,48 +1,48 @@
 
-function two_sum(infile::String; targets=-10_000:10_000, distinct=true, keep=false)
-  try
-    ary = open(infile, "r") do fh
-      [parse(Int, line) for line in eachline(fh)]
+function two_sum(infile::String; targets = -10_000:10_000, distinct = true, keep = false)
+    try
+        ary = open(infile, "r") do fh
+            [parse(Int, line) for line in eachline(fh)]
+        end
+
+        sort!(ary)
+        core(ary, targets; distinct = distinct, keep = keep)
+
+    catch err
+        println("Error: $(typeof(err))...")
     end
-
-    sort!(ary)
-    core(ary, targets; distinct=distinct, keep=keep)
-
-  catch err
-    println("Error: $(typeof(err))...")
-  end
 end
 
-function core(ary::Vector{Int}, targets::UnitRange{Int}; distinct=true, keep=false)
-  sols = distinct ? Set{Int}() : Set{Tuple{Int, Int, Int}}()
-  l, h = 1, length(ary)
+function core(ary::Vector{Int}, targets::UnitRange{Int}; distinct = true, keep = false)
+    sols = distinct ? Set{Int}() : Set{Tuple{Int,Int,Int}}()
+    l, h = 1, length(ary)
 
-  while l < h
-    if ary[l] + ary[h] < first(targets)
-      l += 1
-      continue
+    while l < h
+        if ary[l] + ary[h] < first(targets)
+            l += 1
+            continue
+        end
+
+        if ary[l] + ary[h] > last(targets)
+            h -= 1
+            continue
+        end
+
+        ## count and keep sum satisfying the conditions 
+        il = l
+        s = ary[il] + ary[h]
+        while first(targets) ≤ s ≤ last(targets)
+            distinct ? push!(sols, s) : push!(sols, (s, ary[il], ary[h]))
+            il += 1
+            il ≥ h && break
+            s = ary[il] + ary[h]
+        end
+
+        ## prune again...
+        h -= 1
     end
 
-    if ary[l] + ary[h] > last(targets)
-      h -= 1
-      continue
-    end
-
-    ## count and keep sum satisfying the conditions 
-    il = l
-    s = ary[il] + ary[h]
-    while first(targets) ≤ s ≤ last(targets)            
-      distinct ? push!(sols, s) : push!(sols, (s, ary[il], ary[h])) 
-      il += 1      
-      il ≥ h && break
-      s = ary[il] + ary[h]
-    end
-
-    ## prune again...
-    h -= 1
-  end
-
-  length(sols), sols
+    length(sols), sols
 end
 
 
