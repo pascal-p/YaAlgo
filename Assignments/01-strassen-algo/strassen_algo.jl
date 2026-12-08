@@ -1,4 +1,4 @@
-const MInt = Matrix{T} where T <: Real
+const MInt = Matrix{T} where {T<:Real}
 
 """
    Strassen algo:
@@ -46,98 +46,94 @@ Therefore: a (= 7) > bᵈ (= 2), master method states that the running time is:
 """
 
 function strassen_fn(X::MInt, Y::MInt)::MInt
-  # Assert square matrix
-  (n₁, n₂) = size(X)
-  (m₁, m₂) = size(Y)
-  @assert n₁ == n₂ && n₁ == m₁ && m₁ == m₂
+    # Assert square matrix
+    (n₁, n₂) = size(X)
+    (m₁, m₂) = size(Y)
+    @assert n₁ == n₂ && n₁ == m₁ && m₁ == m₂
 
-  expand = false
-  n = closest_power_of_2(n₁)
-  if n > n₁
-    X = expand_matrix(X, n₁, n) # to closest power of 2
-    Y = expand_matrix(Y, n₁, n)
-    expand = true
-  end
-
-  function _calc(X, Y)
-    local (n, _ ) = size(X) # or size(Y)
-
-    if n == 1
-      Z = zeros(eltype(X), 1, 1)
-      Z[1, 1] = X[1, 1] * Y[1, 1]
-      return Z
+    expand = false
+    n = closest_power_of_2(n₁)
+    if n > n₁
+        X = expand_matrix(X, n₁, n) # to closest power of 2
+        Y = expand_matrix(Y, n₁, n)
+        expand = true
     end
 
-    A, B, C, D = sub_matrices(X, n)
-    E, F, G, H = sub_matrices(Y, n)
+    function _calc(X, Y)
+        local (n, _) = size(X) # or size(Y)
 
-    P₁ = _calc(A, F - H)
-    P₂ = _calc(A + B, H)
-    P₃ = _calc(C + D, E)
-    P₄ = _calc(D, G - E)
-    P₅ = _calc(A + D, E + H)
-    P₆ = _calc(B - D, G + H)
-    P₇ = _calc(A - C, E + F)
+        if n == 1
+            Z = zeros(eltype(X), 1, 1)
+            Z[1, 1] = X[1, 1] * Y[1, 1]
+            return Z
+        end
 
-    return pack_matrix(
-      P₅ + P₄ - P₂ + P₆,
-      P₁ + P₂,
-      P₃ + P₄,
-      P₁ + P₅ - P₃ - P₇
-    )
-  end
+        A, B, C, D = sub_matrices(X, n)
+        E, F, G, H = sub_matrices(Y, n)
 
-  Z = _calc(X, Y)
-  return expand ? shrink_matrix(Z, n, n₁) : Z
+        P₁ = _calc(A, F - H)
+        P₂ = _calc(A + B, H)
+        P₃ = _calc(C + D, E)
+        P₄ = _calc(D, G - E)
+        P₅ = _calc(A + D, E + H)
+        P₆ = _calc(B - D, G + H)
+        P₇ = _calc(A - C, E + F)
+
+        return pack_matrix(P₅ + P₄ - P₂ + P₆, P₁ + P₂, P₃ + P₄, P₁ + P₅ - P₃ - P₇)
+    end
+
+    Z = _calc(X, Y)
+    return expand ? shrink_matrix(Z, n, n₁) : Z
 end
 
-function sub_matrices(X::MInt, n::Integer)::Tuple{MInt, MInt, MInt, MInt}
-  n₂ = n ÷ 2
-  A, B, C, D = X[1:n₂, 1:n₂], X[1:n₂, n₂+1:end], X[n₂ + 1:end, 1:n₂], X[n₂ + 1:end, n₂ + 1:end]
-  (A, B, C, D)
+function sub_matrices(X::MInt, n::Integer)::Tuple{MInt,MInt,MInt,MInt}
+    n₂ = n ÷ 2
+    A, B, C, D =
+        X[1:n₂, 1:n₂], X[1:n₂, (n₂+1):end], X[(n₂+1):end, 1:n₂], X[(n₂+1):end, (n₂+1):end]
+    (A, B, C, D)
 end
 
 function pack_matrix(A::MInt, B::MInt, C::MInt, D::MInt)::MInt
-  n = size(A)[1]
+    n = size(A)[1]
 
-  Z = zeros(eltype(A), 2n, 2n)
-  Z[1:n, 1:n] = A
-  Z[1:n, n+1:end] = B
-  Z[n + 1:end, 1:n] = C
-  Z[n + 1:end, n + 1:end] = D
+    Z = zeros(eltype(A), 2n, 2n)
+    Z[1:n, 1:n] = A
+    Z[1:n, (n+1):end] = B
+    Z[(n+1):end, 1:n] = C
+    Z[(n+1):end, (n+1):end] = D
 
-  Z
+    Z
 end
 
 function closest_power_of_2(n::Integer)::Integer
-  @assert n > 0
-  p = ceil(Integer, log(n) / log(2))
-  2^p
+    @assert n > 0
+    p = ceil(Integer, log(n) / log(2))
+    2^p
 end
 
 function expand_matrix(X::MInt, n::Integer, p::Integer)::MInt
-  # expand dims of X from n to p (== power of 2), padded with 0
-  # from top-left corner
-  XE = zeros(eltype(X), p, p)
-  offset = p - n + 1
-  XE[offset:end, offset:end] = X
-  XE
+    # expand dims of X from n to p (== power of 2), padded with 0
+    # from top-left corner
+    XE = zeros(eltype(X), p, p)
+    offset = p - n + 1
+    XE[offset:end, offset:end] = X
+    XE
 end
 
 
 function shrink_matrix(X::MInt, p::Integer, n::Integer)::MInt
-  # shrink dims of X p (== power of 2) downto n, getting rid
-  # of superfluous 0.
-  offset = p - n + 1
-  X[offset:end, offset:end]
+    # shrink dims of X p (== power of 2) downto n, getting rid
+    # of superfluous 0.
+    offset = p - n + 1
+    X[offset:end, offset:end]
 end
 
 
 function simple_dot_prod(X::MInt, Y::MInt)::MInt
-  (n, _) = size(X)
-  Z = zeros(eltype(X), n , n)
-  for ix in 1:n, jx in 1:n, kx in 1:n
-    Z[ix,jx] += X[ix, kx] * Y[kx, jx]
-  end
-  Z
+    (n, _) = size(X)
+    Z = zeros(eltype(X), n, n)
+    for ix = 1:n, jx = 1:n, kx = 1:n
+        Z[ix, jx] += X[ix, kx] * Y[kx, jx]
+    end
+    Z
 end
