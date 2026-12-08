@@ -1,4 +1,6 @@
-# Clustering
+# Clustering (Hamming Distance — Big)
+
+**[Assignments Hub](../README.md)** | **[Course Guide (C03 — Week 2)](../../C03/w02/README.md)**
 
   **Programming Problem 14.3: Hamming distance**  
   using Union-Find
@@ -30,8 +32,6 @@ ref. Coursera/Stanford Algorithms [Greedy Algorithms, Minimum Spanning Trees, an
 ## Version compatibility
 This exercise has been tested on Julia versions >=1.0.
 
-## Submitting Incomplete Solutions
-#NA
 
 <hr />
 <p style="font-size:0.25em">Dec. 2020, Corto Inc</p>

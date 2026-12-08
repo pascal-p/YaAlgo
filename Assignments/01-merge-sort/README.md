@@ -1,4 +1,6 @@
-# Sort 
+# MergeSort
+
+**[Assignments Hub](../README.md)** | **[Course Guide (C01 — Week 1)](../../C01/w01/README.md)**
 
     Programming kata: MergeSort
 
@@ -11,5 +13,3 @@ ref. Coursera/Stanford Algorithms [Divide and Conquer, Sorting and Searching, an
 ## Version compatibility
 This exercise has been tested on Julia versions >=1.0.
 
-## Submitting Incomplete Solutions
-#NA

@@ -1,4 +1,6 @@
-# Computing a max-spacing k-clustering.
+# Computing a max-spacing k-clustering
+
+**[Assignments Hub](../README.md)** | **[Course Guide (C03 — Week 2)](../../C03/w02/README.md)**
 
   **Programming Problem 14.3: max-spacing k-clustering**  
   using Kruskal MST
@@ -6,7 +8,7 @@
 
 ## Work
 
- - Challenge data set: This [file](https://github.com/pascal-p/julia-exercism/blob/master/Algo/14-3-greedy-single-link-clustering/testfiles/input_clustering1.txt)
+ - Challenge data set: `testfiles/input_clustering1.txt`
 
 This file describes a distance function (equivalently, a complete graph with edge costs). It has the following format:
 
@@ -26,8 +28,6 @@ ref. Coursera/Stanford Algorithms [Greedy Algorithms, Minimum Spanning Trees, an
 ## Version compatibility
 This exercise has been tested on Julia versions >=1.0.
 
-## Submitting Incomplete Solutions
-#NA
 
 <hr />
 <p style="font-size:0.25em">Dec. 2020, Corto Inc</p>

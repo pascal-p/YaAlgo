@@ -1,12 +1,14 @@
 # Programming Problem 19: Traveling Salesman Problem [TSP]
 
+**[Assignments Hub](../README.md)** | **[Course Guide (C04 — Week 2)](../../C04/w02/README.md)**
+
   Using DP, Bellman-Held-Karp Algorithm
 
 
 ## Work
 
  - In this assignment you will implement one or more algorithms for the traveling salesman problem, such as the dynamic programming algorithm covered in the video lectures.  Here is a data file describing a TSP instance.  
-   [This file](https://github.com/pascal-p/julia-exercism/blob/master/Algo/19-1-tsp/testfiles/tsp.txt) describes an instance of a TSP. 
+   `testfiles/tsp.txt` describes an instance of a TSP. 
 
 The first line indicates the number of cities.  Each city is a point in the plane, and each subsequent line indicates the x- and y-coordinates of a single city.  
 
@@ -29,8 +31,6 @@ Taken from [this github repository github](https://github.com/beaunus/stanford-a
 ## Version compatibility
 This exercise has been tested on Julia versions >=1.0.
 
-## Submitting Incomplete Solutions
-#NA
 
 <hr />
 <p style="font-size:0.25em">Dec. 2020, Corto Inc</p>

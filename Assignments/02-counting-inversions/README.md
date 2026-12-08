@@ -1,4 +1,6 @@
-# Counting inversions 
+# Counting inversions
+
+**[Assignments Hub](../README.md)** | **[Course Guide (C01 — Week 2)](../../C01/w02/README.md)**
 
     Programming Problem 3.5: Counting inversions
 
@@ -19,5 +21,3 @@ ref. Coursera/Stanford Algorithms [Divide and Conquer, Sorting and Searching, an
 ## Version compatibility
 This exercise has been tested on Julia versions >=1.0.
 
-## Submitting Incomplete Solutions
-#NA

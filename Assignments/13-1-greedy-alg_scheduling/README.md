@@ -1,11 +1,13 @@
 # Implementing "Scheduling: minimizing the weighted sum of completion times"
 
+**[Assignments Hub](../README.md)** | **[Course Guide (C03 — Week 1)](../../C03/w01/README.md)**
+
   **Programming Problem 13.1:** using a greedy approach
 
 
 ## Work
 
- - Challenge data set: This [file](https://github.com/pascal-p/julia-exercism/blob/master/Algo/13-1-greedy-alg_scheduling/testfiles/jobs.txt)  
+ - Challenge data set: `testfiles/jobs.txt`  
 
  1. This file describes a set of jobs with positive and integral weights and lengths. It has the format
 
@@ -30,8 +32,6 @@ ref. Coursera/Stanford Algorithms [Greedy Algorithms, Minimum Spanning Trees, an
 
 ## Version compatibility
 This exercise has been tested on Julia versions >=1.0.
-
-## Submitting Incomplete Solutions
-#NA  
+  
 
 <p style="font-size:0.25em">Dec. 2020, Corto Inc</p>

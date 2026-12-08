@@ -1,5 +1,7 @@
 # Karatsuba’s integer multiplication algorithm
 
+**[Assignments Hub](../README.md)** | **[Course Guide (C01 — Week 1)](../../C01/w01/README.md)**
+
 Implement Karatsuba’s integer multiplication algorithm in your favorite programming language. To get the most out of this problem, your program should invoke the language’s multiplication operator only on pairs of single-digit numbers.  
 
 For a concrete challenge, what’s the product of the following two 64-digit numbers?  
@@ -36,5 +38,3 @@ We get the result by just adding these three partial results, shifted accordingl
 ## Version compatibility
 This exercise has been tested on Julia versions >=1.0.
 
-## Submitting Incomplete Solutions
-#NA

@@ -1,161 +1,131 @@
-# Stanford Algorithms Specialization
-## Comprehensive Course Mapping, Curriculum Index & Dual (Modern Julia & Rust `std`) Re-Implementation Blueprint
+# Stanford University — Algorithms Specialization (Courses 1–4)
 
-- **Institution**: Stanford University (Coursera)
-- **Instructor**: Prof. Tim Roughgarden (Columbia University / Stanford University)
-- **Textbook Companion**: [*Algorithms Illuminated* (Parts 1–4)](http://www.algorithmsilluminated.org/)
-- **Canonical Test Cases Repository**: [`beaunus/stanford-algs`](https://github.com/beaunus/stanford-algs)
-- **Completion Date**: January 2021 (Specialization Certificate Earned with Honors: 97.00% – 99.50%)
+- **Platform**: Coursera — Stanford University ([Algorithms Specialization](https://www.coursera.org/specializations/algorithms))
+- **Instructor**: Prof. Tim Roughgarden ([*Algorithms Illuminated*, Parts 1–4](http://www.algorithmsilluminated.org/))
+- **Completion Timeline**: October 2020 – January 2021 (Final Grades: C01 **97.00%**, C02 **98.00%**, C03 **99.50%**, C04 **98.00%**)
+- **Programming Assignments Hub**: **[`Assignments/README.md`](Assignments/README.md)** — consolidated specifications, 38 Julia project folders (16/16 graded PAs at 100% + 22 companion data structures & optional algorithms), completion tracker, and algorithmic topic index.
+- **Canonical Test Suite**: [`beaunus/stanford-algs`](https://github.com/beaunus/stanford-algs)
+- **Next Engineering Goal**: Clean-room re-implementation of all 16 programming assignments and shared foundation modules in both **modern, idiomatic Julia** and **Rust (`std`-only)**.
 
----
-
-## 1. Specialization Overview & Certificates
-
-The **Stanford Algorithms Specialization** is a 4-course sequence covering the essential design paradigms and theoretical foundations of computer science:
-1. **Course 1**: Divide and Conquer, Sorting and Searching, and Randomized Algorithms
-2. **Course 2**: Graph Search, Shortest Paths, and Data Structures
-3. **Course 3**: Greedy Algorithms, Minimum Spanning Trees, and Dynamic Programming
-4. **Course 4**: Shortest Paths Revisited, NP-Complete Problems and What To Do About Them
-
-### Official Certificates & Completion Credentials
-- **Specialization Completion Certificates**:
-  - [Algorithms Specialization Certificate (PNG)](2021-01-11%20Completion%20Certificate%20for%20Algorithms%20Specialization.png)
-  - [Algorithms Specialization Certificate (PDF)](2021-01-11%20Completion%20Certificate%20Algo%20Specialization_1.pdf)
-  - [Algorithms Specialization Certificate (Alt PNG 1)](2021-01-11%20Completion%20Certificate%20Algo%20Specialization_2.png)
-  - [Algorithms Specialization Certificate (Alt PNG 2)](2021-01-12%20Completion%20Certificate%20for%20Algorithms%20Specialization_3.png)
-- **Course Certificates**:
-  - **Course 1**: [Certificate PDF](2021-01-11%20Certificate%20for%20C01%20Divide%20and%20Conquer,%20Sorting%20and%20Searching,%20and%20Randomized%20Algorithms.pdf) | [Certificate PNG](2021-01-11%20Completion%20Certificate%20for%20C01%20Divide%20and%20Conquer,%20Sorting%20and%20Searching,%20and%20Randomized%20Algorithms.png) (Final Grade: **97.00%**)
-  - **Course 2**: [Certificate PDF](2021-01-11%20Certificate%20for%20C02%20Graph%20Search,%20Shortest%20Paths,%20and%20Data%20Structures.pdf) | [Certificate PNG](2021-01-11%20Completion%20Certificate%20for%20C02%20Graph%20Search,%20Shortest%20Paths,%20and%20Data%20Structures.png) (Final Grade: **98.00%**)
-  - **Course 3**: [Certificate PDF](2021-01-11%20Certificate%20for%20C03%20Greedy%20Algorithms,%20Minimum%20Spanning%20Trees,%20and%20Dynamic%20Programming.pdf) | [Certificate PNG](2021-01-11%20Completion%20Certificate%20for%20C03%20Greedy%20Algorithms,%20Minimum%20Spanning%20Trees,%20and%20Dynamic%20Programming.png) (Final Grade: **99.50%**)
-  - **Course 4**: [Certificate PDF](2021-01-05%20Certificate%20for%20C04%20-%20Shortest%20Paths%20Revisited,%20NP-Complete%20Problems%20and%20What%20To%20Do%20About%20Them.pdf) | [Certificate PNG](2021-01-05%20Completion%20Certificate%20for%20C04%20-%20Shortest%20Paths%20Revisited,%20NP-Complete%20Problems%20and%20What%20To%20Do%20About%20Them.png) (Final Grade: **98.00%**)
-
-### Master Problem Set & Final Exam Compilations
-- **Problem Sets 1 & 2**: [Part 1](pb_set_1_2_p1.pdf), [Part 2](pb_set_1_2_p2.pdf), [Part 3](pb_set_1_2_p3.pdf), [Part 4](pb_set_1_2_p4.pdf), [Part 5](pb_set_1_2_p5.pdf), [Part 6](pb_set_1_2_p6.pdf).
-- **Problem Sets 3 & 4**: [Part 1](pb_set_3_4_p1.pdf), [Part 2](pb_set_3_4_p2.pdf), [Part 3](pb_set_3_4_p3.pdf), [Part 4](pb_set_3_4_p4.pdf), [Part 5](pb_set_3_4_p5.pdf), [Part 6](pb_set_3_4_p6.pdf).
-- **Final Exams**: [Courses 1 & 2 Final Exam](final_exam_1_2.pdf) | [Courses 3 & 4 Final Exam](final_exam_3_4.pdf).
+> *Note: Course media (`.mp4`), lecture transcripts (`.txt`), slide decks (`.pdf`), quizzes/certificates (`.png`, `.pdf` in `admin/` and `resources/`), large challenge inputs, and personal `.org` notes are kept locally via `.gitignore` and referenced below as plain filenames (`` `...` ``) rather than links.*
 
 ---
 
-## 2. Complete Specialization Curriculum & Programming Assignment Matrix
+## 1. Repository Architecture
 
-| Course & Week | Topic / Module Title | Detailed Mapping | Core Algorithms / Data Structures | Assignment Test Data & Input | Verified Submission Result | Autograder Score |
-|:---|:---|:---:|:---|:---|:---:|:---:|
-| **C01 — w01** | Introduction, Asymptotic Analysis & MergeSort | [README](C01%20-%20Divide%20and%20Conquer,%20Sorting%20and%20Searching,%20and%20Randomized%20Algorithms/w01/README.md) | Karatsuba Multiplication, MergeSort, Big-$O/\Omega/\Theta$ | Two 64-digit integers ($x, y$) | 128-digit integer product | **100%** |
-| **C01 — w02** | Divide-and-Conquer Basics & Master Method | [README](C01%20-%20Divide%20and%20Conquer,%20Sorting%20and%20Searching,%20and%20Randomized%20Algorithms/w02/README.md) | Counting Inversions, Strassen Matrix Mul, Master Method | `IntegerArray.txt` (100k ints) | `2407905288` inversions | **100%** |
-| **C01 — w03** | The QuickSort Algorithm & Probability Review | [README](C01%20-%20Divide%20and%20Conquer,%20Sorting%20and%20Searching,%20and%20Randomized%20Algorithms/w03/README.md) | QuickSort, In-Place Partitioning, Pivot Rules, Expectation | `QuickSort.txt` (10k ints) | `162085`, `164123`, `138382` | **100%** |
-| **C01 — w04** | Linear-Time Selection & Karger's Min-Cut | [README](C01%20-%20Divide%20and%20Conquer,%20Sorting%20and%20Searching,%20and%20Randomized%20Algorithms/w04/README.md) | RSelect, DSelect, Contraction Algorithm, Min-Cut Bound | `kargerMinCut.txt` (200 nodes) | `17` minimum cut edges | **100%** |
-| **C02 — w01** | Graph Search & Strongly Connected Components | [README](C02%20-%20Graph%20Search,%20Shortest%20Paths,%20and%20Data%20Structures/w01/README.md) | BFS, DFS, Topological Sort, Kosaraju 2-Pass SCC | `SCC.txt` (875k nodes, 5.1M edges) | `434821,968,459,313,211` | **100%** |
-| **C02 — w02** | Dijkstra's Shortest-Path Algorithm | [README](C02%20-%20Graph%20Search,%20Shortest%20Paths,%20and%20Data%20Structures/w02/README.md) | Single-Source Shortest Path, Min-Heap optimization | `dijkstraData.txt` (200 nodes) | 10 target distances | **100%** |
-| **C02 — w03** | Heaps & Balanced Binary Search Trees | [README](C02%20-%20Graph%20Search,%20Shortest%20Paths,%20and%20Data%20Structures/w03/README.md) | Binary Heaps, Red-Black Trees, Rotations, Dual-Heap Median | `Median.txt` (10k streaming ints) | `1213` (sum mod 10000) | **100%** |
-| **C02 — w04** | Hash Tables, Bloom Filters & The 2-SUM Problem | [README](C02%20-%20Graph%20Search,%20Shortest%20Paths,%20and%20Data%20Structures/w04/README.md) | Universal Hashing, Chaining, Bloom Filters, 2-SUM | `algo1...2sum.txt` (1M ints) | `427` target values | **100%** |
-| **C03 — w01** | Greedy Algorithms & Prim's Minimum Spanning Tree | [README](C03%20-%20Greedy%20Algorithms,%20Minimum%20Spanning%20Trees,%20and%20Dynamic%20Programming/w01/README.md) | Greedy Scheduling, Cut Property, Prim's MST | `jobs.txt` (10k jobs), `edges.txt` | `69119377652`, `67311454237`, `-3612829` | **100%** |
-| **C03 — w02** | Kruskal's MST, Clustering & Advanced Union-Find | [README](C03%20-%20Greedy%20Algorithms,%20Minimum%20Spanning%20Trees,%20and%20Dynamic%20Programming/w02/README.md) | Kruskal's MST, Max-Spacing Clustering, Union-by-Rank | `clustering1.txt`, `clustering_big.txt` | `106` (4-spacing), `6118` clusters | **100%** |
-| **C03 — w03** | Huffman Coding & Dynamic Programming (MWIS) | [README](C03%20-%20Greedy%20Algorithms,%20Minimum%20Spanning%20Trees,%20and%20Dynamic%20Programming/w03/README.md) | Huffman Codes, Path MWIS, Dynamic Programming | `huffman.txt`, `mwis.txt` | Max `19`, Min `9`; `10100111` | **100%** |
-| **C03 — w04** | Advanced DP: Knapsack, Alignment & Optimal BST | [README](C03%20-%20Greedy%20Algorithms,%20Minimum%20Spanning%20Trees,%20and%20Dynamic%20Programming/w04/README.md) | 0/1 Knapsack, Sequence Alignment, Optimal BST | `knapsack1.txt`, `knapsack_big.txt` | `2493893`, `4243395` | **100%** |
-| **C04 — w01** | All-Pairs Shortest Paths (Bellman-Ford, Johnson) | [README](C04%20-%20Shortest%20Paths%20Revisited,%20NP-Complete%20Problems/w01/README.md) | Bellman-Ford, Floyd-Warshall, Johnson's Algorithm | `g1.txt`, `g2.txt`, `g3.txt` | `NULL`, `NULL`, `-19` | **100%** |
-| **C04 — w02** | NP-Completeness & Exact TSP (Held-Karp) | [README](C04%20-%20Shortest%20Paths%20Revisited,%20NP-Complete%20Problems/w02/README.md) | P vs NP, Cook-Levin, Reductions, Held-Karp $O(n^2 2^n)$ | `tsp.txt` (25 cities) | `26442` minimum tour cost | **100%** |
-| **C04 — w03** | Approximation Algorithms & Nearest Neighbor TSP | [README](C04%20-%20Shortest%20Paths%20Revisited,%20NP-Complete%20Problems/w03/README.md) | Metric TSP, Christofides, Nearest Neighbor Heuristic | `nn.txt` (33,708 cities) | `1204826` tour distance | **100%** |
-| **C04 — w04** | 2-SAT, Local Search & Complexity Landscape | [README](C04%20-%20Shortest%20Paths%20Revisited,%20NP-Complete%20Problems/w04/README.md) | Papadimitriou Local Search, Implication Graph SCC | `2sat1.txt` .. `2sat6.txt` (up to 1M) | `101100` satisfiability string | **100%** |
-
----
-
-## 3. Master Modern & Idiomatic Julia Re-Implementation Blueprint
-
-### 3.1 Recommended Julia Package Architecture
-```
-StanfordAlgorithms.jl/
-├── Project.toml
-├── src/
-│   ├── StanfordAlgorithms.jl        # Main module re-exporting submodules
-│   ├── common/
-│   │   ├── UnionFind.jl             # Disjoint-Set with rank & path compression
-│   │   ├── Graph.jl                 # Compact Vector{Vector{Int32}} adjacency list
-│   │   └── Geometry.jl              # Point2D, hypot, Euclidean distance
-│   ├── c01_divide_conquer/
-│   │   ├── Karatsuba.jl             # Base-10 digit-sliced arbitrary precision
-│   │   ├── Inversions.jl            # In-place merge-and-count with @views
-│   │   ├── QuickSort.jl             # Multiple-dispatch pivot strategies
-│   │   └── KargerMinCut.jl          # Multi-threaded randomized edge contraction
-│   ├── c02_graphs_data_structures/
-│   │   ├── KosarajuSCC.jl           # Iterative 2-pass DFS (stack-overflow immune)
-│   │   ├── Dijkstra.jl              # Lazy-deletion min-heap shortest paths
-│   │   ├── MedianMaintenance.jl     # Dual-heap streaming median tracker
-│   │   └── TwoSum.jl                # Sorted 2-pointer range filter (< 200 ms)
-│   ├── c03_greedy_dp/
-│   │   ├── JobScheduling.jl         # Multiple-criteria sorting
-│   │   ├── PrimMST.jl               # Priority-queue Prim algorithm
-│   │   ├── Clustering.jl            # Kruskal 4-clustering & 24-bit bitmask hashing
-│   │   ├── Huffman.jl               # Optimal prefix-free tree builder
-│   │   ├── MWIS.jl                  # 1D path DP with backward traceback
-│   │   └── Knapsack.jl              # 1D reverse-rolling buffer (16 MB RAM)
-│   └── c04_shortest_paths_np/
-│       ├── JohnsonAPSP.jl           # Bellman-Ford reweighting + Dijkstra runs
-│       ├── ExactTSP.jl              # Held-Karp bitmask DP by subset size
-│       ├── NearestNeighborTSP.jl    # Fast squared Euclidean distance scan
-│       └── TwoSat.jl                # Implication graph reduction to Kosaraju SCC
-└── test/
-    ├── runtests.jl                  # Master test suite running against canonical fixtures
-    ├── test_c01.jl
-    ├── test_c02.jl
-    ├── test_c03.jl
-    └── test_c04.jl
+```text
+Stanford_Algos/
+├── README.md                        # Master Specialization Index & Dual Re-Implementation Blueprint (this file)
+├── .gitignore                       # Excludes private media, admin/, resources/, notes.org & oversized test inputs
+├── C01/                             # Course 1: Divide and Conquer, Sorting and Searching, and Randomized Algorithms
+│   ├── Algo1_slides/                # Local slide decks (Part01–Part09, git-ignored)
+│   ├── notes.org                    # Personal course notes & exam reviews (git-ignored)
+│   └── w01/ .. w04/                 # Weekly guides (README.md) + local lectures/quizzes (git-ignored)
+├── C02/                             # Course 2: Graph Search, Shortest Paths, and Data Structures
+│   ├── Algo2_slides/                # Local slide decks (Part10–Part16, git-ignored)
+│   ├── notes.org                    # Personal course notes (git-ignored)
+│   └── w01/ .. w04/                 # Weekly guides (README.md) + local lectures/quizzes (git-ignored)
+├── C03/                             # Course 3: Greedy Algorithms, Minimum Spanning Trees, and Dynamic Programming
+│   ├── Algo3_slides/                # Local slide decks (Part01–Part13, git-ignored)
+│   ├── notes.org                    # Personal course notes & test logs (git-ignored)
+│   └── w01/ .. w04/                 # Weekly guides (README.md) + local lectures/quizzes (git-ignored)
+├── C04/                             # Course 4: Shortest Paths Revisited, NP-Complete Problems and What To Do About Them
+│   ├── Algo4_slides/                # Local slide decks (Part 14–Part 20, git-ignored)
+│   ├── notes.org                    # Personal course notes & test logs (git-ignored)
+│   └── w01/ .. w04/                 # Weekly guides (README.md) + local lectures/quizzes (git-ignored)
+├── Assignments/                     # All Julia implementations (38 projects: 01-* .. 21-*) + Project.toml
+│   ├── README.md                    # Master Assignments Index, Summaries, Julia Inventory & Topic Index
+│   └── 01-karatsuba-int-mult/ .. 21-2-2-sat/  # Per-project README.md, .jl source, runtests*.jl & testfiles/
+├── admin/                           # Local certificates & Coursera progress captures (git-ignored)
+└── resources/                       # Local compiled problem sets & final exam PDFs (git-ignored)
 ```
 
-### 3.2 Core Julia Idioms & Performance Mandates
-1. **Type Stability**: Always declare concrete field types in structs (e.g. `weight::Int64`, `x::Float64`). Avoid untyped containers (`Vector{Any}`).
-2. **Zero-Allocation Views (`@views`)**: When passing sub-arrays in recursive algorithms (MergeSort, Karatsuba, QuickSort), use `@views arr[lo:hi]` to slice without heap allocation.
-3. **In-Place Mutation (`!`)**: Follow standard Julia conventions (`sort_and_count!`, `union!`, `partition!`) to modify memory in-place.
-4. **Memory Optimization**:
-   - Knapsack: Update a single 1D vector `dp = zeros(Int64, W + 1)` backwards (`W:-1:w`).
-   - 24-Bit Clustering: Precompute 300 bitmasks (`24` 1-bit, `276` 2-bit) and perform bitwise XOR lookups in `Dict{UInt32, Int}`.
-   - Large Graphs (SCC, 2-SAT): Use `Int32` vertex indices and an explicit `Vector{Int32}` DFS stack.
+---
+
+## 2. Specialization Curriculum Mapping
+
+> For full assignment summaries, Julia source file links, supporting data structure modules, completion status, and topic lookup, see **[`Assignments/README.md`](Assignments/README.md)**.
+
+### 2.1 Course 1 (`C01/`): Divide and Conquer, Sorting and Searching, and Randomized Algorithms
+
+| Week | Weekly Guide | Lecture Modules & Slide Decks | Programming Assignment(s) | Companion Modules |
+| :---: | :--- | :--- | :--- | :--- |
+| **w01** | **[C01 — Week 1](C01/w01/README.md)** | • Introduction & MergeSort (`Algo1_slides/Part01/`)<br>• Asymptotic Analysis (`Algo1_slides/Part02/`) | **[Karatsuba Integer Multiplication](Assignments/01-karatsuba-int-mult/README.md)** | [MergeSort](Assignments/01-merge-sort/README.md) |
+| **w02** | **[C01 — Week 2](C01/w02/README.md)** | • Divide & Conquer Algorithms (`Algo1_slides/Part03/`)<br>• Master Method (`Algo1_slides/Part04/`) | **[Counting Inversions](Assignments/02-counting-inversions/README.md)** | [Strassen Matrix Mul](Assignments/01-strassen-algo/README.md) |
+| **w03** | **[C01 — Week 3](C01/w03/README.md)** | • QuickSort & Partitioning (`Algo1_slides/Part05/`, `Part06/`)<br>• Probability Review (`Algo1_slides/Part07/`) | **[QuickSort Comparisons](Assignments/03-quick-sort/README.md)** | — |
+| **w04** | **[C01 — Week 4](C01/w04/README.md)** | • Linear-Time Selection (`Algo1_slides/Part08/`)<br>• Karger's Min-Cut (`Algo1_slides/Part09/`) | **[Karger's Min-Cut](Assignments/05-graph-mincut/README.md)** | [RSelect & DSelect](Assignments/04-selection/README.md) |
 
 ---
 
-## 4. Master Clean-Room Rust (`std`-only) Re-Implementation Blueprint
+### 2.2 Course 2 (`C02/`): Graph Search, Shortest Paths, and Data Structures
 
-### 4.1 Recommended Cargo Workspace Layout
-```
-stanford_algos_rs/
-├── Cargo.toml                       # Workspace definition [workspace]
-├── crates/
-│   ├── stanford_foundation/         # Zero-dependency algorithmic building blocks
-│   │   ├── Cargo.toml
-│   │   └── src/
-│   │       ├── lib.rs
-│   │       ├── union_find.rs        # DisjointSet with path compression & rank
-│   │       ├── prng.rs              # Lightweight Xorshift64 / PCG32 PRNG
-│   │       ├── graph.rs             # Directed/undirected adjacency lists & CSR
-│   │       └── dual_heap.rs         # Pair-heap median maintenance
-│   ├── c01_divide_conquer/          # Karatsuba, Inversions, QuickSort, Karger
-│   ├── c02_graphs_ds/               # Kosaraju SCC, Dijkstra, Dual-Heap, 2-SUM
-│   ├── c03_greedy_dp/               # Scheduling, Prim, Kruskal, Huffman, MWIS, Knapsack
-│   └── c04_np_complete/             # Johnson APSP, Held-Karp TSP, NN TSP, 2-SAT SCC
-└── tests/                           # Integration test suite reading canonical files
-```
-
-### 4.2 Shared Pure-`std` Foundation Components
-
-| Component | Modules Requiring It | Pure Rust `std` Implementation Strategy |
-|:---|:---|:---|
-| **`DisjointSet`** | `C01/w04` (Karger), `C03/w02` (Clustering) | Flat `parent: Vec<usize>` and `rank: Vec<u8>` with path compression in `find` and union-by-rank in `union`. |
-| **`Xorshift64`** | `C01/w04` (Karger), `C04/w04` (Local Search) | 15-line seedable PRNG implementing triple-shift XOR: `x ^= x << 13; x ^= x >> 7; x ^= x << 17;`. Zero external crates! |
-| **Iterative DFS** | `C02/w01` (875k SCC), `C04/w04` (1M 2-SAT) | Two-pass Kosaraju using `stack: Vec<u32>` and edge pointer array `edge_ptr: Vec<usize>` to prevent call stack overflow. |
-| **Min-Heap** | `C02/w02` (Dijkstra), `C02/w03` (Median), `C03/w01` (Prim), `C03/w03` (Huffman) | `std::collections::BinaryHeap<Reverse<T>>` with the lazy-deletion pattern (skip stale popped distances). |
-| **1D Knapsack DP** | `C03/w04` (Small & Big Knapsack) | Single `Vec<u64>` of size $W + 1$ updated in reverse order (`(w..=capacity).rev()`), consuming 16 MB instead of 32 GB. |
-| **Bitmask Subset DP** | `C04/w02` (Held-Karp TSP) | Bitwise integer operations `(mask & (1 << j))` with combinations generated layer-by-layer to minimize cache misses. |
+| Week | Weekly Guide | Lecture Modules & Slide Decks | Programming Assignment(s) | Companion Modules |
+| :---: | :--- | :--- | :--- | :--- |
+| **w01** | **[C02 — Week 1](C02/w01/README.md)** | • BFS, DFS, Topological Sort & Kosaraju SCC (`Algo2_slides/Part10/`) | **[Digraph SCC (Kosaraju)](Assignments/06-digraph-scc/README.md)** | — |
+| **w02** | **[C02 — Week 2](C02/w02/README.md)** | • Dijkstra's Shortest-Path Algorithm (`Algo2_slides/Part11/`) | **[Dijkstra Shortest Paths](Assignments/07-dijkstra-sp/README.md)** | — |
+| **w03** | **[C02 — Week 3](C02/w03/README.md)** | • Binary Heaps (`Algo2_slides/Part12/`)<br>• Balanced BSTs & Red-Black Trees (`Algo2_slides/Part13/`) | **[Median Maintenance (Heap)](Assignments/08-median-maintenance-heap/README.md)**<br>**[Median Maintenance (BST)](Assignments/10-median-maintenance-bst/README.md)** | [Binary Heap (`YAH`)](Assignments/08-heap/README.md), [HeapSort](Assignments/08-heap-sort/README.md), [BST (`YAB`)](Assignments/09-bst/README.md) |
+| **w04** | **[C02 — Week 4](C02/w04/README.md)** | • Hash Tables (`Algo2_slides/Part14/`)<br>• Universal Hashing (`Part15/`) & Bloom Filters (`Part16/`) | **[The 2-SUM Problem](Assignments/12-2-sum/README.md)** | [Hash Table (`YAHT`)](Assignments/11-htable/README.md), [Queue (`YAQ`)](Assignments/11-queue/README.md), [Linked List (`YASLL`)](Assignments/11-sllist/README.md) |
 
 ---
 
-## 5. Architectural Comparison: Princeton vs. Stanford
+### 2.3 Course 3 (`C03/`): Greedy Algorithms, Minimum Spanning Trees, and Dynamic Programming
 
-| Dimension | Princeton Algorithms (*Sedgewick & Wayne*) | Stanford Algorithms (*Roughgarden*) |
-|:---|:---|:---|
-| **Language Baseline** | Java + `algs4.jar` (OOP, heavy class hierarchies, visualizers) | Any language (originally solved in Julia; target: Modern Julia + Rust `std`) |
-| **Graph Primitives** | Explicit `Digraph`, `EdgeWeightedGraph`, `FlowNetwork` classes | Flat adjacency lists `Vec<Vec<u32>>`, edge lists `(u, v, cost)` |
-| **Search Strategies** | Recursive DFS (WordNet), BFS queue (WordNet, Seam Carving) | Iterative DFS with explicit stack (875k SCC, 1M 2-SAT), Dijkstra |
-| **Data Structures** | `KdTree`, `RedBlackBST`, `MinPQ`, `WeightedQuickUnionUF` | Dual Heaps (Median), Disjoint-Set Union, Hash Inverted Indexes, Bloom Filters |
-| **Complexity Spectrum** | Practical data structure engineering ($O(n \log n)$, amortized bounds) | Mathematical theory, recurrence proofs, NP-completeness, DP, approximations |
-| **Optimization Focus** | Memory footprint per Java object (bytes/object packing) | Cache locality, $O(W)$ space knapsack, bitmask DP, branchless tie-breaking |
+| Week | Weekly Guide | Lecture Modules & Slide Decks | Programming Assignment(s) | Companion Modules |
+| :---: | :--- | :--- | :--- | :--- |
+| **w01** | **[C03 — Week 1](C03/w01/README.md)** | • Greedy Intro (`Algo3_slides/Part03/`) & Scheduling (`Part04/`)<br>• Prim's MST & Cut Property (`Part05/`) | **[Greedy Job Scheduling](Assignments/13-1-greedy-alg_scheduling/README.md)**<br>**[Prim's MST](Assignments/13-2-greedy-prim_mst/README.md)** | [Undirected Graph (`YAUG`)](Assignments/13-0-ungraph/README.md) |
+| **w02** | **[C03 — Week 2](C03/w02/README.md)** | • Kruskal's MST & Clustering (`Algo3_slides/Part06/`, `Part07/`)<br>• Advanced Union-Find (`Part08/`) | **[Single-Link k-Clustering](Assignments/14-3-greedy-single-link-clustering/README.md)**<br>**[Hamming Clustering (Big)](Assignments/14-4-greedy-clustering/README.md)** | [Union-Find (`YAUF`/`YAFUF`)](Assignments/14-1-union-find/README.md), [Kruskal MST](Assignments/14-2-greedy-kruskal_mst/README.md) |
+| **w03** | **[C03 — Week 3](C03/w03/README.md)** | • Huffman Codes (`Algo3_slides/Part09/`)<br>• Dynamic Programming & Path MWIS (`Part10/`) | **[Huffman Coding](Assignments/15-1-greedy-huffman-coding/README.md)**<br>**[Max-Weight Independent Set](Assignments/15-2-dp-max-weight/README.md)** | — |
+| **w04** | **[C03 — Week 4](C03/w04/README.md)** | • Knapsack (`Algo3_slides/Part11/`)<br>• Sequence Alignment (`Part12/`) & Optimal BST (`Part13/`) | **[0/1 Knapsack (Small & Big)](Assignments/16-1-dp-knapsack/README.md)** | [Sequence Alignment](Assignments/16-2-dp-seq-align/README.md), [Optimal BST](Assignments/17-dp-opt-bst/README.md) |
 
-Both specializations together form the ultimate, exhaustive mastery curriculum for algorithms engineering.
+---
+
+### 2.4 Course 4 (`C04/`): Shortest Paths Revisited, NP-Complete Problems and What To Do About Them
+
+| Week | Weekly Guide | Lecture Modules & Slide Decks | Programming Assignment(s) | Companion Modules |
+| :---: | :--- | :--- | :--- | :--- |
+| **w01** | **[C04 — Week 1](C04/w01/README.md)** | • Bellman-Ford (`Algo4_slides/Part 14/`)<br>• Floyd-Warshall & Johnson APSP (`Part 15/`) | **[Floyd-Warshall APSP](Assignments/18-2-dp-apsp-floyd-warshall/README.md)**<br>**[Johnson APSP](Assignments/18-3-dp-apsp-johnson/README.md)** | [Edge-Weighted Digraph (`YA_EWD`)](Assignments/18-0-ewd/README.md), [Bellman-Ford (`YA_BFSP`)](Assignments/18-1-dp-bellman-ford/README.md) |
+| **w02** | **[C04 — Week 2](C04/w02/README.md)** | • NP-Completeness (`Algo4_slides/Part 16/`)<br>• Exact TSP Held-Karp DP (`Part 17/`) | **[Exact TSP (Held-Karp)](Assignments/19-1-tsp/README.md)** | — |
+| **w03** | **[C04 — Week 3](C04/w03/README.md)** | • Approximation Algorithms & Metric TSP (`Algo4_slides/Part 18/`) | **[Nearest Neighbor TSP Heuristic](Assignments/20-1-tsp-heuristic/README.md)** | — |
+| **w04** | **[C04 — Week 4](C04/w04/README.md)** | • Local Search & 2-SAT (`Algo4_slides/Part 19/`)<br>• Complexity Landscape & Wrap-up (`Part 20/`) | **[2-SAT (Kosaraju SCC)](Assignments/21-1-2-sat/README.md)**<br>**[2-SAT (Papadimitriou Local Search)](Assignments/21-2-2-sat/README.md)** | — |
+
+---
+
+## 3. Master Dual Re-Implementation Blueprint (Modern Julia & Rust `std`)
+
+Unlike Princeton's `algs4.jar` dependency model, your original Stanford solutions in `Assignments/` already built a clean set of custom Julia foundation libraries (`YA*` modules: `YAH`, `YAB`, `YAHT`, `YAQ`, `YASLL`, `YAUG`, `YAUF`/`YAFUF`, `YA_EWD`, `YAG_SCC`). Re-implementing the specialization in **modern, idiomatic Julia (1.10+)** and **clean-room Rust (`std`-only)** centers on consolidating these shared primitives and upgrading key algorithmic bottlenecks.
+
+### 3.1 Existing Foundation Modules $\rightarrow$ Modern Julia & Rust (`std`) Mapping
+
+| Existing Julia Module (`Assignments/`) | Role & Consumers | Modern Idiomatic Julia Upgrade | Clean-Room Rust (`std`-only) Design |
+| :--- | :--- | :--- | :--- |
+| **[`08-heap`](Assignments/08-heap/README.md)** (`YAH`) | Binary Heap / Priority Queue (`C02/w02`, `w03`, `C03/w01`, `w03`) | Parameterized `BinaryHeap{T, O<:Ordering}` with `@inbounds` sift-up/sift-down; avoid `sort!` inside loops. | `std::collections::BinaryHeap<Reverse<T>>` with lazy deletion (zero custom heap code needed). |
+| **[`09-bst`](Assignments/09-bst/README.md)** (`YAB`) | Binary Search Tree & Order Statistics (`C02/w03`) | Type-stable mutable node or flat arena `Vector{BSTNode{K}}` with subtree `size` field. | `std::collections::BTreeSet<K>` or index-arena `Vec<Node<K>>` for explicit `select(k)` / `rank(x)`. |
+| **[`11-htable`](Assignments/11-htable/README.md)**, **[`11-queue`](Assignments/11-queue/README.md)**, **[`11-sllist`](Assignments/11-sllist/README.md)** (`YAHT`, `YAQ`, `YASLL`) | Hash Table, Queue, Linked List (`C02/w04`) | Use `Base.Dict{K,V}` / `Base.Set{K}` or typed open-addressing struct; `Vector` / circular buffer for queue. | `std::collections::{HashMap, HashSet, VecDeque}` (and `Vec` for stacks). |
+| **[`13-0-ungraph`](Assignments/13-0-ungraph/README.md)** (`YAUG`) | Undirected Graph, BFS, Connected Components (`C01/w04`, `C03/w01`, `w02`) | Compact adjacency list `Vector{Vector{Tuple{Int32, Int64}}}` or flat edge list `Vector{Edge}`. | `Vec<Vec<(usize, i64)>>` or flat `Vec<(usize, usize, i64)>` edge slice. |
+| **[`14-1-union-find`](Assignments/14-1-union-find/README.md)** (`YAUF`, `YAFUF`) | Disjoint-Set with Union-by-Rank & Path Compression (`C01/w04`, `C03/w02`) | Struct `UnionFind` with `parent::Vector{Int}`, `rank::Vector{UInt8}`, iterative path halving. | `stanford_foundation::UnionFind` (`parent: Vec<usize>`, `rank: Vec<u8>`, `count: usize`). |
+| **[`18-0-ewd`](Assignments/18-0-ewd/README.md)** (`YA_EWD`) | Edge-Weighted Digraph (`C02/w01`, `w02`, `C04/w01`, `w04`) | Compressed Sparse Row (CSR) or `Vector{Vector{Tuple{Int32, Int64}}}` with `Int32` vertex IDs. | Flat `DirectedEdge { u: u32, v: u32, cost: i64 }` + `Vec<Vec<(u32, i64)>>` adjacency list. |
+| **[`06-digraph-scc`](Assignments/06-digraph-scc/README.md)** (`YAG_SCC`) | Kosaraju Two-Pass SCC (`C02/w01`, `C04/w04`) | **Iterative DFS** with explicit `Vector{Int32}` stack + `BitVector` visited mask (immune to stack overflow on 875k–2M vertices). | Shared `kosaraju_scc(n, edges)` using explicit `stack: Vec<u32>` + `edge_ptr: Vec<usize>`. |
+
+---
+
+### 3.2 Recommended Re-Implementation Workspaces
+
+#### Modern Julia Package (`StanfordAlgorithms.jl`)
+- Single typed package with `Project.toml`, `src/Foundation/` (`UnionFind.jl`, `Digraph.jl`, `KosarajuSCC.jl`, `DualHeap.jl`), `src/C01/`..`src/C04/`, and `test/runtests.jl` using `Test.@testset`.
+- Key Julia idioms: concrete struct field types, `@views` for recursive slices (Karatsuba, MergeSort, Inversions, QuickSort), `!` naming for in-place mutations, `@inbounds` on hot loops, `BitVector` for visited/visited-city masks, and `Int64` accumulators to prevent 32-bit overflow.
+
+#### Clean-Room Rust Workspace (`stanford_algos_rs`)
+- Cargo workspace with `crates/stanford_foundation/` (`union_find.rs`, `prng.rs` [Xorshift64], `kosaraju.rs`, `dual_heap.rs`) + `crates/c01_divide_conquer/`, `crates/c02_graphs_ds/`, `crates/c03_greedy_dp/`, `crates/c04_np_complete/`.
+- Zero external crates: uses `std::collections::{BinaryHeap, HashMap, VecDeque}`, `std::cmp::Reverse`, `slice::partition_point` (2-SUM), reverse 1D `Vec<u64>` rolling DP (Big Knapsack: 16 MB vs. 32 GB), and layer-by-layer bitmask DP (Exact TSP).
+
+---
+
+### 3.3 Key Algorithmic Upgrades Across the 16 Assignments
+
+1. **C01 — `w01`–`w04`**: Zero-allocation `@views`/scratch-buffer MergeSort for Inversions (`2407905288`); parametric pivot dispatch for QuickSort (`162085`, `164123`, `138382`); Union-Find + Xorshift64 for Karger Min-Cut (`17`).
+2. **C02 — `w01`–`w04`**: Explicit-stack iterative Kosaraju SCC (`434821,968,459,313,211`); lazy-deletion `BinaryHeap` Dijkstra; Dual-Heap streaming Median (`1213`); sorted-array binary-search window for 2-SUM (`427` in `< 200 ms`).
+3. **C03 — `w01`–`w04`**: Exact integer cross-multiplication `(b.w * a.l).cmp(&(a.w * b.l))` for ratio scheduling (`67311454237`); lazy-deletion Prim MST (`-3612829`); 300-mask XOR hash inversion for 24-bit Hamming clustering (`6118`); 1D reverse-rolling buffer for Big Knapsack (`4243395` in 16 MB RAM).
+4. **C04 — `w01`–`w04`**: Johnson's APSP (`NULL`, `NULL`, `-19`) with early-stopping Bellman-Ford; layer-by-layer bitmask Held-Karp TSP (`26442`); squared-Euclidean `swap_remove` Nearest Neighbor TSP (`1204826`); iterative Kosaraju SCC implication graph for 2-SAT (`101100` in `< 500 ms`).
+
+---
+<p><sub><em>2026, Corto Inc</em></sub></p>

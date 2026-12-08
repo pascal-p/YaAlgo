@@ -1,5 +1,7 @@
 # Strassen algorithm for matrix multiplication
 
+**[Assignments Hub](../README.md)** | **[Course Guide (C01 — Week 2)](../../C01/w02/README.md)**
+
 ## Principle
 
 Given two squared (n × n) matrix X and Y, Calculate the dot product Z = X × Y
@@ -49,5 +51,3 @@ Therefore: a (= 7) > bᵈ (= 2), master method states that the running time is:
 ## Version compatibility
 This exercise has been tested on Julia versions >=1.0.
 
-## Submitting Incomplete Solutions
-#NA

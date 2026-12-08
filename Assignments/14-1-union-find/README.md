@@ -1,4 +1,6 @@
-## Union-Find (UF) Data-Structure
+# Union-Find (UF) Data-Structure
+
+**[Assignments Hub](../README.md)** | **[Course Guide (C03 — Week 2)](../../C03/w02/README.md)**
 
 Based on work from Robert Sedgewick and Kevin Wayne [Algorithms, 4th Edition](https://algs4.cs.princeton.edu/15uf), Section 1.5 (java implementation).
 

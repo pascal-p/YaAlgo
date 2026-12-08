@@ -1,5 +1,7 @@
 # HeapSort
 
+**[Assignments Hub](../README.md)** | **[Course Guide (C02 — Week 3)](../../C02/w03/README.md)**
+
 ## Work
 Implemented using both maxheap and minheap.
 

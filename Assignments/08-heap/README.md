@@ -1,3 +1,9 @@
+# Binary Heap (`YAH`)
+
+**[Assignments Hub](../README.md)** | **[Course Guide (C02 — Week 3)](../../C02/w03/README.md)**
+
+---
+
 ## How to run?
 
 ```shell

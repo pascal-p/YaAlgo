@@ -1,11 +1,13 @@
-# Programming Problem 18-2: All Pairs Shortest Paths
+# Programming Problem 18-2: All Pairs Shortest Paths (Floyd-Warshall)
+
+**[Assignments Hub](../README.md)** | **[Course Guide (C04 — Week 1)](../../C04/w01/README.md)**
 
   Using Floyd-Warshall Algorithms
 
 
 ## Work
 
-  - [This file](https://github.com/pascal-p/julia-exercism/blob/master/Algo/18-1-dp-bellman-ford/testfiles/tiny_ewdnc.txt) describes an instance of a weighted edge graph. The format of the file is:
+  - `../18-1-dp-bellman-ford/testfiles/tiny_ewdnc.txt` describes an instance of a weighted edge graph. The format of the file is:
 
   1st line: number of vertices
   following lines: verte(src) vertex(dst),weight vertex(dst),weight ...
@@ -15,9 +17,9 @@
 
   - In this assignment you will implement one or more algorithms for the all-pairs shortest-path problem.  Here are data files describing three graphs:
 
-  [g1.txt](https://github.com/pascal-p/julia-exercism/blob/master/Algo/18-1-dp-bellman-ford/testfiles/g1.txt)  
-  [g2.txt](https://github.com/pascal-p/julia-exercism/blob/master/Algo/18-1-dp-bellman-ford/testfiles/g1.txt)  
-  [g3.txt](https://github.com/pascal-p/julia-exercism/blob/master/Algo/18-1-dp-bellman-ford/testfiles/g1.txt)  
+  `g1.txt`  
+  `g2.txt`  
+  `g3.txt`  
 
 *The first line indicates the number of vertices and edges, respectively.  Each subsequent line describes an edge (the first two numbers are its tail and head, respectively) and its length (the third number)*.  
 *NOTE: some of the edge lengths are negative.*  
@@ -42,8 +44,6 @@ ref. Coursera/Stanford Algorithms [Shortest Paths Revisited, NP-Complete Problem
 ## Version compatibility
 This exercise has been tested on Julia versions >=1.0.
 
-## Submitting Incomplete Solutions
-#NA
 
 <hr />
 <p style="font-size:0.25em">Dec. 2020, Corto Inc</p>

@@ -1,11 +1,13 @@
 # Implementing "Prim's Minimum Spanning Tree" Algorithm
 
+**[Assignments Hub](../README.md)** | **[Course Guide (C03 — Week 1)](../../C03/w01/README.md)**
+
   **Programming Problem 13.2: Prim's MST** using a heap data-structure
 
 
 ## Work
 
- - Challenge data set: This [file](https://github.com/pascal-p/julia-exercism/blob/master/Algo/13-2-greedy-alg_mst/testfiles/edges.txt) 
+ - Challenge data set: `testfiles/edges.txt`
 
  This file describes a set of jobs with positive and integral weights and lengths. It has the format
 
@@ -25,7 +27,5 @@ ref. Coursera/Stanford Algorithms [Greedy Algorithms, Minimum Spanning Trees, an
 ## Version compatibility
 This exercise has been tested on Julia versions >=1.0.
 
-## Submitting Incomplete Solutions
-#NA  
 
 <p style="font-size:0.25em">Dec. 2020, Corto Inc</p>

@@ -1,5 +1,7 @@
 # Huffman Coding
 
+**[Assignments Hub](../README.md)** | **[Course Guide (C03 — Week 3)](../../C03/w03/README.md)**
+
   **Programming Problem 15.1: Huffman Coding**  
   using Heap and Radix-sort + Qs
 
@@ -7,7 +9,7 @@
 ## Work
   - In this programming problem and the next you'll code up the greedy algorithm from the lectures on Huffman coding.
 
-Challenge data set: This [file](https://github.com/pascal-p/julia-exercism/blob/master/Algo/15-1-greedy-huffman-coding/testfiles/input_huffman.txt)  
+Challenge data set: `testfiles/input_huffman.txt`  
 This file describes an instance of the problem. It has the following format:
 
     [number_of_symbols]
@@ -27,8 +29,6 @@ ref. Coursera/Stanford Algorithms [Greedy Algorithms, Minimum Spanning Trees, an
 ## Version compatibility
 This exercise has been tested on Julia versions >=1.0.
 
-## Submitting Incomplete Solutions
-#NA
 
 <hr />
 <p style="font-size:0.25em">Dec. 2020, Corto Inc</p>

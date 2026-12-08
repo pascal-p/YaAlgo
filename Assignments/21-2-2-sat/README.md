@@ -1,4 +1,6 @@
-# Programming Problem 21-1: 2SAT
+# Programming Problem 21-2: 2-SAT (Papadimitriou Local Search)
+
+**[Assignments Hub](../README.md)** | **[Course Guide (C04 — Week 4)](../../C04/w04/README.md)**
 
   Using Papadimitirou's algorithm (an instance of randomized local search)  
 
@@ -7,12 +9,12 @@
 
   - In this assignment you will implement one or more algorithms for the 2SAT problem.  Here are 6 different 2SAT instances:
 
- [2sat1.txt](https://github.com/pascal-p/julia-exercism/blob/master/Algo/21-1-2-sat/testfiles/2sat1.txt)  
- [2sat2.txt](https://github.com/pascal-p/julia-exercism/blob/master/Algo/21-1-2-sat/testfiles/2sat2.txt)  
- [2sat3.txt](https://github.com/pascal-p/julia-exercism/blob/master/Algo/21-1-2-sat/testfiles/2sat3.txt)  
- [2sat4.txt](https://github.com/pascal-p/julia-exercism/blob/master/Algo/21-1-2-sat/testfiles/2sat4.txt)  
- [2sat5.txt](https://github.com/pascal-p/julia-exercism/blob/master/Algo/21-1-2-sat/testfiles/2sat5.txt)  
- [2sat6.txt](https://github.com/pascal-p/julia-exercism/blob/master/Algo/21-1-2-sat/testfiles/2sat6.txt)  
+ `../21-1-2-sat/testfiles/2sat1.txt`  
+ `../21-1-2-sat/testfiles/2sat2.txt`  
+ `../21-1-2-sat/testfiles/2sat3.txt`  
+ `../21-1-2-sat/testfiles/2sat4.txt`  
+ `../21-1-2-sat/testfiles/2sat5.txt`  
+ `../21-1-2-sat/testfiles/2sat6.txt`  
 
     The file format is as follows.  
     In each instance, the number of variables and the number of clauses is the same, and this number is specified on the first line of the file.
@@ -35,8 +37,6 @@ Taken from [this github repository github](https://github.com/beaunus/stanford-a
 ## Version compatibility
 This exercise has been tested on Julia versions >=1.0.
 
-## Submitting Incomplete Solutions
-#NA
 
 <hr />
 <p style="font-size:0.25em">Jan. 2021, Corto Inc</p>

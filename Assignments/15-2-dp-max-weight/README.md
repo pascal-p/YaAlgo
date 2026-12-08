@@ -1,5 +1,7 @@
 # Computing a maximum-weight independent set [MWIS] of a path graph
 
+**[Assignments Hub](../README.md)** | **[Course Guide (C03 — Week 3)](../../C03/w03/README.md)**
+
   **Programming Problem 15.2: MWIS**  
   using Dynamic Programming [DP]
 
@@ -7,7 +9,7 @@
 ## Work
   - In this programming problem you'll code up the dynamic programming algorithm for computing a maximum-weight independent set of a path graph.
 
-Challenge data set: This [file](https://github.com/pascal-p/julia-exercism/blob/master/Algo/15-2-dp-max-weight/testfiles/input_mwis.txt)
+Challenge data set: `testfiles/input_mwis.txt`
 This file describes the weights of the vertices in a path graph (with the weights listed in the order in which vertices appear in the path). It has the following format:
 
 
@@ -31,8 +33,6 @@ ref. Coursera/Stanford Algorithms [Greedy Algorithms, Minimum Spanning Trees, an
 ## Version compatibility
 This exercise has been tested on Julia versions >=1.0.
 
-## Submitting Incomplete Solutions
-#NA
 
 <hr />
 <p style="font-size:0.25em">Dec. 2020, Corto Inc</p>

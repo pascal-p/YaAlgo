@@ -1,12 +1,14 @@
 # Programming Problem 20: Traveling Salesman Problem [TSP] revisited
 
+**[Assignments Hub](../README.md)** | **[Course Guide (C04 — Week 3)](../../C04/w03/README.md)**
+
   Using Nearest Neighbor Heuristic 
 
 
 ## Work
 
   - In this assignment we will revisit an old friend, the traveling salesman problem (TSP).  This week you will implement a heuristic for the TSP, rather than an exact algorithm, and as a result will be able to handle much larger problem sizes.  Here is a data file describing a TSP instance (original source: http://www.math.uwaterloo.ca/tsp/world/bm33708.tsp).  
-[file nn.txt](https://github.com/pascal-p/julia-exercism/blob/master/Algo/20-1-tsp-heuristic/testfiles/nn.txt)
+`testfiles/nn.txt`
 
 The first line indicates the number of cities.  Each city is a point in the plane, and each subsequent line indicates the x- and y-coordinates of a single city.  
 
@@ -35,8 +37,6 @@ Taken from [this github repository github](https://github.com/beaunus/stanford-a
 ## Version compatibility
 This exercise has been tested on Julia versions >=1.0.
 
-## Submitting Incomplete Solutions
-#NA
 
 <hr />
 <p style="font-size:0.25em">Dec. 2020, Corto Inc</p>

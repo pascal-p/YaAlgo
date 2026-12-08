@@ -1,11 +1,13 @@
 # Knapsack Problem
 
+**[Assignments Hub](../README.md)** | **[Course Guide (C03 — Week 4)](../../C03/w04/README.md)**
+
   **Programming Problem 16: Knapsack**  
   using Dynamic Programming [DP]
 
 
 ## Work
- - Let's start with a warm-up on [this file](https://github.com/pascal-p/julia-exercism/blob/master/Algo/16-dp-knapsack/testfiles/input_knapsack1.txt)
+ - Let's start with a warm-up on `testfiles/input_knapsack1.txt`
 
 It describes a knapsack instance, and it has the following format:
 
@@ -19,7 +21,7 @@ You can assume that all numbers are positive. You should assume that item weight
 In the box below, type in the value of the optimal solution. *Answer: 2_493_893*
 
   - This problem also asks you to solve a knapsack instance, but a much bigger one.  
-  [This file](https://github.com/pascal-p/julia-exercism/blob/master/Algo/16-dp-knapsack/testfiles/input_knapsack_big.txt)
+  `testfiles/input_knapsack_big.txt`
   Same description as above.
   
 *For example, the third line of the file is "50074 834558", indicating that the second item has value 50074 and size 834558, respectively. As before, you should assume that item weights and the knapsack capacity are integers.*
@@ -34,8 +36,6 @@ ref. Coursera/Stanford Algorithms [Greedy Algorithms, Minimum Spanning Trees, an
 ## Version compatibility
 This exercise has been tested on Julia versions >=1.0.
 
-## Submitting Incomplete Solutions
-#NA
 
 <hr />
 <p style="font-size:0.25em">Dec. 2020, Corto Inc</p>
