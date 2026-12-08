@@ -19,12 +19,12 @@ Week 4 investigates three classical Dynamic Programming algorithms: the **0/1 Kn
 
 | Video File | Subtitle Transcript | Topic / Lecture Title | Mathematical & Algorithmic Focus | Slides & In-Lecture Prompts |
 |:---|:---|:---|:---|:---|
-| `01.mp4` | `01.txt` | **The Knapsack Algorithm** | 2D Dynamic Programming table $V[i, c]$; item $(v_i, w_i)$; recurrence $V[i, c] = \max(V[i-1, c], V[i-1, c - w_i] + v_i)$ | `Algo3_slides/Part11/` |
+| `01.mp4` | `01.txt` | **The Knapsack Algorithm** | 2D Dynamic Programming table $V[i, c]$; item $`(v_i, w_i)`$; recurrence $`V[i, c] = \max(V[i-1, c], V[i-1, c - w_i] + v_i)`$ | `Algo3_slides/Part11/` |
 | `02.mp4` | `02.txt` | **Knapsack: Example & Running Time** | Table construction trace; running time $O(n W)$ is pseudo-polynomial (polynomial in numeric value of $W$, exponential in bit-length $\log W$) | `Algo3_slides/Part11/` |
 | `03.mp4` | `03.txt` | **Sequence Alignment: Problem Definition** | String similarity metric; aligning strings $X$ (length $m$) and $Y$ (length $n$); gap penalty $\alpha_{gap}$, character mismatch penalty $\alpha_{xy}$ | `Algo3_slides/Part12/` |
-| `04.mp4` | `04.txt` | **Sequence Alignment: Algorithm** | Needleman-Wunsch 2D DP: $A[i, j] = \min(A[i-1, j-1] + \alpha_{x_i y_j}, A[i-1, j] + \alpha_{gap}, A[i, j-1] + \alpha_{gap})$; $O(mn)$ time | `Algo3_slides/Part12/` |
-| `05.mp4` | `05.txt` | **Optimal BST: Motivation & Definition** | Static search tree with search frequencies $p_1, \dots, p_n$; minimizing weighted search cost $\sum p_i (1 + \text{depth}(k_i))$ | `Algo3_slides/Part13/` |
-| `06.mp4` | `06.txt` | **Optimal BST: Subproblems & Recurrence** | Choosing root key $r \in [i, j]$; left subtree $[i, r-1]$, right subtree $[r+1, j]$; recurrence $C[i, j] = \sum_{k=i}^j p_k + \min_{r=i}^j (C[i, r-1] + C[r+1, j])$ | `Algo3_slides/Part13/` |
+| `04.mp4` | `04.txt` | **Sequence Alignment: Algorithm** | Needleman-Wunsch 2D DP: $`A[i, j] = \min(A[i-1, j-1] + \alpha_{x_i y_j}, A[i-1, j] + \alpha_{gap}, A[i, j-1] + \alpha_{gap})`$; $O(mn)$ time | `Algo3_slides/Part12/` |
+| `05.mp4` | `05.txt` | **Optimal BST: Motivation & Definition** | Static search tree with search frequencies $`p_1, \dots, p_n`$; minimizing weighted search cost $`\sum p_i (1 + \text{depth}(k_i))`$ | `Algo3_slides/Part13/` |
+| `06.mp4` | `06.txt` | **Optimal BST: Subproblems & Recurrence** | Choosing root key $r \in [i, j]$; left subtree $[i, r-1]$, right subtree $[r+1, j]$; recurrence $`C[i, j] = \sum_{k=i}^j p_k + \min_{r=i}^j (C[i, r-1] + C[r+1, j])`$ | `Algo3_slides/Part13/` |
 | `07.mp4` | `07.txt` | **Optimal BST: Algorithm & Analysis** | Evaluating subproblems by increasing interval length $s = j - i$; total subproblems $O(n^2)$, work per subproblem $O(n) \implies O(n^3)$ | `Algo3_slides/Part13/` |
 | `08.mp4` | `08.txt` | **Optimal BST: Knuth's Optimization [Note]** | Donald Knuth's speedup: root index is monotonic $r(i, j-1) \le r(i, j) \le r(i+1, j)$, reducing time to $O(n^2)$ | `Algo3_slides/Part13/` |
 | `09.mp4` | `09.txt` | **Recap & Taxonomy of Dynamic Programming** | Patterns of subproblems: prefix/suffix ($O(n)$ subproblems), intervals ($O(n^2)$ subproblems), subsets ($O(2^n)$ subproblems) | `Algo3_slides/Part13/` |
@@ -80,105 +80,13 @@ Since the computation for item $i$ depends exclusively on values from item $i-1$
 ## 4. Personal Notes & Final Exam Derivations (from `notes.org`)
 
 1. **Optimal BST Recurrence with Interval Offsets**:
-   - As documented in `notes.org`, calculating the prefix sums of search probabilities $P[i, j] = \sum_{k=i}^j p_k$ in $O(1)$ time via a 1D cumulative sum array $S[k]$ accelerates the inner loop:
+   - As documented in `notes.org`, calculating the prefix sums of search probabilities $`P[i, j] = \sum_{k=i}^j p_k`$ in $O(1)$ time via a 1D cumulative sum array $S[k]$ accelerates the inner loop:
      $$P[i, j] = S[j] - S[i - 1]$$
 2. **Final Exam Q9 Review**:
    - String alignment problem variations: longest common subsequence (LCS) is a special case of sequence alignment where matches have weight 0, and mismatches/gaps have positive penalty.
 
 ---
 
-## 5. Dual Re-Implementation Blueprint
+## 5. Re-Implementation Blueprint
 
-### 5.1 Modern, Idiomatic Julia Re-Implementation
-- **Design Principles**:
-  - 1D `Vector{Int64}` of size $W + 1$ updated in-place backwards.
-  - `@inbounds` macro for inner-loop SIMD acceleration.
-- **Reference Implementation**:
-```julia
-module KnapsackSolver
-
-export solve_knapsack_1d
-
-struct Item
-    value::Int64
-    weight::Int
-end
-
-function solve_knapsack_1d(capacity::Int, items::Vector{Item})::Int64
-    # 1D rolling buffer initialized to zero: size W + 1
-    dp = zeros(Int64, capacity + 1)
-
-    for item in items
-        w = item.weight
-        v = item.value
-        w > capacity && continue
-
-        # Iterate backwards from capacity down to item weight
-        # 1-based indexing in Julia: capacity c maps to index c + 1
-        @inbounds for c in capacity:-1:w
-            val_with_item = dp[c - w + 1] + v
-            if val_with_item > dp[c + 1]
-                dp[c + 1] = val_with_item
-            end
-        end
-    end
-
-    return dp[capacity + 1]
-end
-
-end # module
-```
-
----
-
-### 5.2 Rust (`std`-only) Re-Implementation
-- **Design Principles**:
-  - `Vec<u64>` of length `capacity + 1` (16 MB for $W=2,000,000$).
-  - Backwards loop iteration with `rev()`.
-- **Reference Rust Implementation**:
-```rust
-#[derive(Debug, Clone, Copy)]
-pub struct Item {
-    pub value: u64,
-    pub weight: usize,
-}
-
-pub fn solve_knapsack(capacity: usize, items: &[Item]) -> u64 {
-    let mut dp = vec![0u64; capacity + 1];
-
-    for item in items {
-        let w = item.weight;
-        let v = item.value;
-        if w > capacity {
-            continue;
-        }
-
-        // Iterate backwards from capacity down to item weight
-        for c in (w..=capacity).rev() {
-            let candidate = dp[c - w] + v;
-            if candidate > dp[c] {
-                dp[c] = candidate;
-            }
-        }
-    }
-
-    dp[capacity]
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn test_small_knapsack() {
-        let items = [
-            Item { value: 3, weight: 4 },
-            Item { value: 2, weight: 3 },
-            Item { value: 4, weight: 2 },
-            Item { value: 4, weight: 3 },
-        ];
-        // Capacity = 6: optimal items are (value 4, weight 2) and (value 4, weight 3) -> value 8, weight 5
-        assert_eq!(solve_knapsack(6, &items), 8);
-    }
-}
-```
+- See **[BLUEPRINT.md](BLUEPRINT.md)** for the Modern Julia and Rust (`std`-only) reference design sketches for this week.

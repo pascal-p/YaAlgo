@@ -49,7 +49,7 @@ $$\text{Targets: } [7, 37, 59, 82, 99, 115, 133, 165, 188, 197]$$
 If any target is unreachable, report distance `1000000`. Output the 10 distances in order, separated by commas without spaces.
 
 ### 3.2 The Dijkstra Greedy Invariant
-1. Maintain explored vertex set $X$ (initially $X = \{s\}$, with $A[s] = 0$, and $A[v] = \infty$ for all $v \neq s$).
+1. Maintain explored vertex set $X$ (initially $`X = \{s\}`$, with $A[s] = 0$, and $A[v] = \infty$ for all $v \neq s$).
 2. In each iteration, choose directed edge $(u, v)$ with $u \in X$ and $v \notin X$ that minimizes:
    $$A[u] + l_{uv}$$
 3. Add $v$ to $X$ and set $A[v] = A[u] + l_{uv}$.
@@ -74,102 +74,6 @@ $$\text{Shortest Distances} = \mathbf{2599, 2610, 2947, 2052, 2367, 2399, 2029, 
 
 ---
 
-## 5. Dual Re-Implementation Blueprint
+## 5. Re-Implementation Blueprint
 
-### 5.1 Modern, Idiomatic Julia Re-Implementation
-- **Design Principles**:
-  - Store adjacency lists as `Vector{Vector{Tuple{Int, Int}}}` (pair of `(neighbor, weight)`).
-  - Use a min-heap or priority queue with lazy deletion.
-  - Return distances vector directly.
-- **Reference Implementation**:
-```julia
-module DijkstraShortestPath
-
-export dijkstra
-
-function dijkstra(n::Int, adj::Vector{Vector{Tuple{Int, Int}}}, source::Int)::Vector{Int}
-    dist = fill(1_000_000, n)
-    dist[source] = 0
-
-    # Heap contains pairs: (distance, vertex)
-    # Julia Base heap operations on Vector with custom order
-    pq = [(0, source)]
-
-    while !isempty(pq)
-        # Pop min element
-        sort!(pq, by = first) # or use Base.Collections / DataStructures.PriorityQueue
-        d, u = popfirst!(pq)
-
-        if d > dist[u]
-            continue
-        end
-
-        for (v, weight) in adj[u]
-            if dist[u] + weight < dist[v]
-                dist[v] = dist[u] + weight
-                push!(pq, (dist[v], v))
-            end
-        end
-    end
-
-    return dist
-end
-
-end # module
-```
-
----
-
-### 5.2 Rust (`std`-only) Re-Implementation
-- **Design Principles**:
-  - `std::collections::BinaryHeap` with `std::cmp::Reverse` for min-heap behavior.
-  - Lazy deletion pattern for optimal performance without external heap crates.
-  - Adjacency list: `Vec<Vec<(usize, u32)>>`.
-- **Reference Rust Implementation**:
-```rust
-use std::cmp::Reverse;
-use std::collections::BinaryHeap;
-
-pub fn dijkstra(n: usize, adj: &[Vec<(usize, u32)>], source: usize) -> Vec<u32> {
-    const INF: u32 = 1_000_000;
-    let mut dist = vec![INF; n + 1];
-    let mut heap = BinaryHeap::new();
-
-    dist[source] = 0;
-    heap.push(Reverse((0u32, source)));
-
-    while let Some(Reverse((d, u))) = heap.pop() {
-        if d > dist[u] {
-            continue;
-        }
-
-        for &(v, weight) in &adj[u] {
-            let next_dist = d + weight;
-            if next_dist < dist[v] {
-                dist[v] = next_dist;
-                heap.push(Reverse((next_dist, v)));
-            }
-        }
-    }
-
-    dist
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn test_dijkstra_triangle() {
-        let mut adj = vec![Vec::new(); 4];
-        adj[1].push((2, 1));
-        adj[2].push((3, 2));
-        adj[1].push((3, 4));
-
-        let dist = dijkstra(3, &adj, 1);
-        assert_eq!(dist[1], 0);
-        assert_eq!(dist[2], 1);
-        assert_eq!(dist[3], 3);
-    }
-}
-```
+- See **[BLUEPRINT.md](BLUEPRINT.md)** for the Modern Julia and Rust (`std`-only) reference design sketches for this week.

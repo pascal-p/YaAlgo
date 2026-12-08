@@ -20,19 +20,19 @@ Stanford_Algos/
 ├── C01/                             # Course 1: Divide and Conquer, Sorting and Searching, and Randomized Algorithms
 │   ├── Algo1_slides/                # Local slide decks (Part01–Part09, git-ignored)
 │   ├── notes.org                    # Personal course notes & exam reviews (git-ignored)
-│   └── w01/ .. w04/                 # Weekly guides (README.md) + local lectures/quizzes (git-ignored)
+│   └── w01/ .. w04/                 # Weekly guides (README.md, BLUEPRINT.md) + local lectures/quizzes (git-ignored)
 ├── C02/                             # Course 2: Graph Search, Shortest Paths, and Data Structures
 │   ├── Algo2_slides/                # Local slide decks (Part10–Part16, git-ignored)
 │   ├── notes.org                    # Personal course notes (git-ignored)
-│   └── w01/ .. w04/                 # Weekly guides (README.md) + local lectures/quizzes (git-ignored)
+│   └── w01/ .. w04/                 # Weekly guides (README.md, BLUEPRINT.md) + local lectures/quizzes (git-ignored)
 ├── C03/                             # Course 3: Greedy Algorithms, Minimum Spanning Trees, and Dynamic Programming
 │   ├── Algo3_slides/                # Local slide decks (Part01–Part13, git-ignored)
 │   ├── notes.org                    # Personal course notes & test logs (git-ignored)
-│   └── w01/ .. w04/                 # Weekly guides (README.md) + local lectures/quizzes (git-ignored)
+│   └── w01/ .. w04/                 # Weekly guides (README.md, BLUEPRINT.md) + local lectures/quizzes (git-ignored)
 ├── C04/                             # Course 4: Shortest Paths Revisited, NP-Complete Problems and What To Do About Them
 │   ├── Algo4_slides/                # Local slide decks (Part 14–Part 20, git-ignored)
 │   ├── notes.org                    # Personal course notes & test logs (git-ignored)
-│   └── w01/ .. w04/                 # Weekly guides (README.md) + local lectures/quizzes (git-ignored)
+│   └── w01/ .. w04/                 # Weekly guides (README.md, BLUEPRINT.md) + local lectures/quizzes (git-ignored)
 ├── Assignments/                     # All Julia implementations (38 projects: 01-* .. 21-*) + Project.toml
 │   ├── README.md                    # Master Assignments Index, Summaries, Julia Inventory & Topic Index
 │   └── 01-karatsuba-int-mult/ .. 21-2-2-sat/  # Per-project README.md, .jl source, runtests*.jl & testfiles/
