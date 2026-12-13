@@ -35,6 +35,22 @@ We get the result by just adding these three partial results, shifted accordingl
   result = 72 × 1000<sup>2</sup> + 11_538 × 1000 + 272_205 = 83_810_205
 </pre>
 
+## Baseline Audit & Bug Fixes (`julia_orig/`)
+
+Auditing [julia_orig/karatsuba-int-mult.jl](julia_orig/karatsuba-int-mult.jl) uncovered three correctness bugs (now covered by regression tests in [test/runtests.jl](test/runtests.jl)):
+
+1. **Silent fixed-width integer overflow:** `power10(m)` returned `Int64` for `m ≤ 18`, so products of two `Int64` inputs exceeding `typemax(Int64)` (e.g. `10^10 × 10^10` or `typemax(Int64)^2`) silently wrapped around.
+2. **Unsigned underflow (`StackOverflowError`):** Computing `x₀ - x₁` and `y₁ - y₀` directly on `Unsigned` inputs (e.g. `UInt64(1234) × UInt64(5678)`) wrapped around to huge 20-digit values, causing infinite recursion.
+3. **Negative inputs & base-case bypass:** The base case `(x < 10 || y < 10)` short-circuited on any negative number (including negative recursive differences `x₀ - x₁`), bypassing Karatsuba and overflowing on large negative `Int64` values (e.g. `typemin(Int64)^2` evaluated to `0`).
+
+### Why `widen` + unsigned-safe differences over unconditional `BigInt`
+
+- **Rejected initial approach (`BigInt` promotion):** Converting all inputs to `BigInt` at entry would fix all three bugs, but it feels like cheating on fixed-width inputs and forces heap allocations (GMP) on every recursive step even when the result fits in a native register type (`Int16`..`Int128`, `UInt16`..`UInt128`).
+- **Chosen approach (`Base.widen` + unsigned-safe `dx, dy`):**
+  - Widening inputs once at entry (`W = widen(promote_type(typeof(x), typeof(y)))`) keeps the calculation type-stable and allocation-free for all `Int8`..`Int64` and `UInt8`..`UInt64` inputs, guarantees `abs(W(typemin(Int64)))` cannot overflow, and only promotes to `BigInt` for `Int128`/`UInt128`/`BigInt` (or mixed signed/unsigned negative products).
+  - Computing absolute differences `dx = |x₀ - x₁|` and `dy = |y₁ - y₀|` with a sign flag avoids subtraction underflow for `Unsigned` types because `z₂ + z₀ ≥ dx * dy` always holds.
+  - Extending `power10(m)` with `Int128(10)^m` for `m ≤ 38` prevents `Int64`/`UInt64` inputs from unnecessarily promoting to `BigInt`.
+
 ## Version compatibility
 This exercise has been tested on Julia versions >=1.0.
 
