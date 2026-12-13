@@ -1,5 +1,5 @@
 # using Random
-VT = Vector{T} where {T}
+const VT = Vector{T} where {T}
 # TIn = UInt
 
 """
@@ -17,7 +17,8 @@ function merge_sort!(v::VT)::VT
         merge(left, right)
     end
 
-    _sort(v, 1, length(v))
+    copyto!(v, _sort(v, 1, length(v)))
+    v
 end
 
 function merge_sort!(v::Any)
@@ -49,7 +50,7 @@ julia> merge([1, 3, 7, 9], [2, 4, 8])
 function merge(vl::VT, vr::VT)::VT
     ix, jx, kx = 1, 1, 1
     len_vl, len_vr = length(vl), length(vr)
-    v = Vector{eltype(vl)}(undef, len_vl + len_vr) # Pre-allocate
+    v = Vector{promote_type(eltype(vl), eltype(vr))}(undef, len_vl + len_vr) # Pre-allocate
 
     # Merge the 2 vectors up to min(len_vl, len_vr)
     while ix ≤ len_vl && jx ≤ len_vr
