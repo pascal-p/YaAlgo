@@ -281,4 +281,40 @@ end
         #! format: on
         @test strassen_mul(X, Y) == Z
     end
+
+    if TARGET == :modern
+        @testset "Modern API: rectangular, views, Complex/Rational, cutoff & validation" begin
+            # Pure Strassen recursion down to 1×1 (cutoff = 1)
+            X5 = [3 5 -1 4 5; 0 2 -1 1 5; 2 4 4 1 0; -1 -1 0 3 2; 0 3 1 5 4]
+            Y5 = [0 0 3 2 1; -1 3 0 5 5; -1 2 2 3 5; 0 4 -1 -1 2; 5 5 5 5 0]
+            @test strassen_mul(X5, Y5; cutoff = 1) == X5 * Y5
+
+            # Rectangular matrices (both below and above cutoff)
+            Xr = [1 2 3; 4 5 6]
+            Yr = [7 8 9 10; 11 12 13 14; 15 16 17 18]
+            @test strassen_mul(Xr, Yr) == Xr * Yr
+            @test strassen_mul(Xr, Yr; cutoff = 1) == Xr * Yr
+            @test strassen_mul(zeros(Int, 3, 0), zeros(Int, 0, 4)) == zeros(Int, 3, 4)
+
+            # AbstractMatrix views & Transpose
+            A = reshape(collect(1:36), 6, 6)
+            B = reshape(collect(36:-1:1), 6, 6)
+            @test strassen_mul(@view(A[2:5, 1:4]), @view(B[1:4, 2:5]); cutoff = 2) ==
+                  A[2:5, 1:4] * B[1:4, 2:5]
+            @test strassen_mul(transpose(Xr), Xr; cutoff = 1) == transpose(Xr) * Xr
+
+            # Complex & Rational element types
+            Xc = [1+2im 3-1im; 0+4im 2+0im]
+            Yc = [2-1im 1+1im; 3+2im -1+3im]
+            @test strassen_mul(Xc, Yc; cutoff = 1) == Xc * Yc
+
+            Xq = Rational{Int}[1//2 1//3; 1//4 1//5]
+            Yq = Rational{Int}[2//3 3//4; 4//5 5//6]
+            @test strassen_mul(Xq, Yq; cutoff = 1) == Xq * Yq
+
+            # Input validation
+            @test_throws DimensionMismatch strassen_mul(ones(2, 3), ones(4, 2))
+            @test_throws ArgumentError strassen_mul(ones(2, 2), ones(2, 2); cutoff = 0)
+        end
+    end
 end
