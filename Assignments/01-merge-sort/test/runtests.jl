@@ -149,4 +149,46 @@ Base.:(<=)(a::KeyedItem, b::KeyedItem) = a.key <= b.key
             @test merge_sort!(copy(xr)) == sort(xr)
         end
     end
+
+    if TARGET == :modern
+        @testset "Modern API: non-mutating, views, kwargs, cutoff & validation" begin
+            # Non-mutating merge_sort (no aliasing, works on immutable ranges)
+            orig = [4, 2, 5, 1, 3]
+            sorted = merge_sort(orig)
+            @test sorted == [1, 2, 3, 4, 5]
+            @test orig == [4, 2, 5, 1, 3]
+            @test sorted !== orig
+            @test merge_sort(5:-1:1) == [1, 2, 3, 4, 5]
+
+            # In-place sorting on a @view slice
+            arr = [100, 5, 2, 4, 1, 3, 200]
+            sub = @view arr[2:6]
+            @test merge_sort!(sub) === sub
+            @test arr == [100, 1, 2, 3, 4, 5, 200]
+
+            # Custom by, lt, and rev (preserving stability on ties)
+            @test merge_sort([3, 1, 4, 1, 5]; rev = true) == [5, 4, 3, 1, 1]
+            @test merge_sort(["pear", "fig", "apple", "kiwi"]; by = length) ==
+                  ["fig", "pear", "kiwi", "apple"]
+            @test merge_sort([3, 1, 4, 2]; lt = >) == [4, 3, 2, 1]
+
+            items = [
+                KeyedItem(2, 1),
+                KeyedItem(1, 2),
+                KeyedItem(2, 3),
+                KeyedItem(3, 4),
+                KeyedItem(1, 5),
+            ]
+            rev_sorted = merge_sort(items; rev = true)
+            @test [it.key for it in rev_sorted] == [3, 2, 2, 1, 1]
+            @test [it.id for it in rev_sorted] == [4, 1, 3, 2, 5]
+
+            # Pure MergeSort without insertion-sort cutoff (cutoff = 1)
+            @test merge_sort([9, 3, 7, 1, 5, 2, 8, 4, 6]; cutoff = 1) == collect(1:9)
+
+            # Input validation
+            @test_throws ArgumentError merge_sort!([3, 1, 2]; cutoff = 0)
+            @test_throws ArgumentError merge_sort([3, 1, 2]; cutoff = -4)
+        end
+    end
 end

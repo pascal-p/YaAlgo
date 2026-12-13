@@ -1,5 +1,5 @@
 # using Random
-const VT = Vector{T} where {T}
+const VT = Vector
 # TIn = UInt
 
 """
