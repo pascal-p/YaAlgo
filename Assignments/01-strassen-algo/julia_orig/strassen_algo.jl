@@ -1,4 +1,4 @@
-const MInt = Matrix{T} where {T<:Real}
+const MInt = Matrix
 
 """
    Strassen algo:
@@ -26,7 +26,7 @@ The 7 recursives operations are as followed:
      P₂ = (A + B) × H
      P₃ = (C + D) × E
      P₄ = D × (G - E)
-     P₅ = (A + D) × (E + F)
+     P₅ = (A + D) × (E + H)
      P₆ = (B - D) × (G + H)
      P₇ = (A - C) × (E + F)
 
@@ -37,10 +37,10 @@ The 7 recursives operations are as followed:
 The running time of the Strassen algorithm can be found by using the Master Method (parameterized by 3 var. a, b and d) as follows:
   - a = 7 (number of recursive calls or sub-problems)
   - b = 2 (each sub-problems is half the size of the original one)
-  - d = 1 (outside the rec. call we need to do some additions and subtractions - which is done in linear
+  - d = 2 (outside the rec. call we need to do some additions and subtractions - which is done in quadratic
            time)
 
-Therefore: a (= 7) > bᵈ (= 2), master method states that the running time is:
+Therefore: a (= 7) > bᵈ (= 4), master method states that the running time is:
   O(n^(log₂(7))) ≈ O(n².⁸¹) (subcubic)
   And actually Ω(n².⁸¹)
 """
@@ -50,6 +50,8 @@ function strassen_fn(X::MInt, Y::MInt)::MInt
     (n₁, n₂) = size(X)
     (m₁, m₂) = size(Y)
     @assert n₁ == n₂ && n₁ == m₁ && m₁ == m₂
+    T = promote_type(eltype(X), eltype(Y))
+    n₁ == 0 && return zeros(T, 0, 0)
 
     expand = false
     n = closest_power_of_2(n₁)
@@ -63,7 +65,7 @@ function strassen_fn(X::MInt, Y::MInt)::MInt
         local (n, _) = size(X) # or size(Y)
 
         if n == 1
-            Z = zeros(eltype(X), 1, 1)
+            Z = zeros(T, 1, 1)
             Z[1, 1] = X[1, 1] * Y[1, 1]
             return Z
         end
@@ -79,11 +81,11 @@ function strassen_fn(X::MInt, Y::MInt)::MInt
         P₆ = _calc(B - D, G + H)
         P₇ = _calc(A - C, E + F)
 
-        return pack_matrix(P₅ + P₄ - P₂ + P₆, P₁ + P₂, P₃ + P₄, P₁ + P₅ - P₃ - P₇)
+        pack_matrix(P₅ + P₄ - P₂ + P₆, P₁ + P₂, P₃ + P₄, P₁ + P₅ - P₃ - P₇)
     end
 
     Z = _calc(X, Y)
-    return expand ? shrink_matrix(Z, n, n₁) : Z
+    expand ? shrink_matrix(Z, n, n₁) : Z
 end
 
 function sub_matrices(X::MInt, n::Integer)::Tuple{MInt,MInt,MInt,MInt}
@@ -107,8 +109,7 @@ end
 
 function closest_power_of_2(n::Integer)::Integer
     @assert n > 0
-    p = ceil(Integer, log(n) / log(2))
-    2^p
+    nextpow(2, n)
 end
 
 function expand_matrix(X::MInt, n::Integer, p::Integer)::MInt
@@ -131,8 +132,8 @@ end
 
 function simple_dot_prod(X::MInt, Y::MInt)::MInt
     (n, _) = size(X)
-    Z = zeros(eltype(X), n, n)
-    for ix = 1:n, jx = 1:n, kx = 1:n
+    Z = zeros(promote_type(eltype(X), eltype(Y)), n, n)
+    for ix ∈ 1:n, jx = 1:n, kx ∈ 1:n
         Z[ix, jx] += X[ix, kx] * Y[kx, jx]
     end
     Z
