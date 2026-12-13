@@ -10,39 +10,55 @@
 
 ### 1. Modern, Idiomatic Julia Re-Implementation
 - **Design Principles**:
-  - Avoid string-based operations for digit multiplication; represent large integers as `Vector{UInt8}` (base-10 little-endian digits: `digits[1]` is $10^0$).
-  - Use `@views` to pass slices of digit vectors into recursive calls without memory allocations.
-  - Base case: when `length(digits) <= 32`, perform direct `BigInt` or hardware multiplication.
-- **Reference Implementation**:
+  - Represent non-negative integers as little-endian base-10 `Vector{UInt8}` (`digits[1]` is $10^0$).
+  - Separate **public entry points** (which validate inputs once and dispatch on `AbstractVector{UInt8}`, `Integer`, and `AbstractString`) from a **private recursive kernel** `_karatsuba`.
+  - Use type-stable `@view` splits (`@view x[1:mx]`, `@view x[(mx+1):nx]`) to avoid allocations and `SubArray`/`Vector` union splits.
+  - Strictly multiply single digits (`UInt8 * UInt8`) in `_grade_school_mul` below a configurable `cutoff::Int = 16` (with `cutoff = 1` exercising pure single-digit recursion).
+  - For `Integer` inputs, widen once via `W = widen(promote_type(typeof(x), typeof(y)))` to avoid overflow and `abs(typemin(Int64))` traps without unnecessary `BigInt` allocations.
+- **Reference Implementation** *(see full wired-up source in [`Assignments/01-karatsuba-int-mult/julia/src/Karatsuba.jl`](../../Assignments/01-karatsuba-int-mult/julia/src/Karatsuba.jl))*:
 ```julia
-module KaratsubaMultiplication
+module Karatsuba
 
 export karatsuba
 
-function add_digits(a::AbstractVector{UInt8}, b::AbstractVector{UInt8})::Vector{UInt8}
-    n = max(length(a), length(b))
+function _strip_zeros!(v::Vector{UInt8})::Vector{UInt8}
+    while length(v) > 1 && @inbounds(v[end]) == 0x00
+        pop!(v)
+    end
+    v
+end
+
+function _strip_zeros_view(v::AbstractVector{UInt8})
+    n = length(v)
+    while n > 1 && @inbounds(v[n]) == 0x00
+        n -= 1
+    end
+    @view v[1:n]
+end
+
+function _add_digits(a::AbstractVector{UInt8}, b::AbstractVector{UInt8})::Vector{UInt8}
+    na, nb = length(a), length(b)
+    n = max(na, nb)
     res = Vector{UInt8}(undef, n + 1)
     carry = 0x00
     @inbounds for ix ∈ 1:n
-        va = ix ≤ length(a) ? a[ix] : 0x00
-        vb = ix ≤ length(b) ? b[ix] : 0x00
+        va = ix ≤ na ? a[ix] : 0x00
+        vb = ix ≤ nb ? b[ix] : 0x00
         total = va + vb + carry
         res[ix] = total % 0x0a
         carry = total ÷ 0x0a
     end
-    res[end] = carry
-    while length(res) > 1 && res[end] == 0x00
-        pop!(res)
-    end
-    res
+    @inbounds res[n+1] = carry
+    _strip_zeros!(res)
 end
 
-function sub_digits(a::AbstractVector{UInt8}, b::AbstractVector{UInt8})::Vector{UInt8}
-    res = Vector{UInt8}(undef, length(a))
+function _sub_digits(a::AbstractVector{UInt8}, b::AbstractVector{UInt8})::Vector{UInt8}
+    na, nb = length(a), length(b)
+    res = Vector{UInt8}(undef, na)
     borrow = 0
-    @inbounds for ix ∈ eachindex(a)
+    @inbounds for ix ∈ 1:na
         va = Int(a[ix])
-        vb = ix ≤ length(b) ? Int(b[ix]) : 0
+        vb = ix ≤ nb ? Int(b[ix]) : 0
         diff = va - vb - borrow
         if diff < 0
             diff += 10
@@ -52,81 +68,100 @@ function sub_digits(a::AbstractVector{UInt8}, b::AbstractVector{UInt8})::Vector{
         end
         res[ix] = UInt8(diff)
     end
-    while length(res) > 1 && res[end] == 0x00
-        pop!(res)
-    end
-    res
+    _strip_zeros!(res)
 end
 
-function karatsuba(x::AbstractVector{UInt8}, y::AbstractVector{UInt8})::Vector{UInt8}
-    nx, ny = length(x), length(y)
-    (nx == 0 || ny == 0) && return [0x00]
-    if nx ≤ 16 || ny ≤ 16
-        # Small base case: direct grade-school multiplication
-        prod = zeros(UInt8, nx + ny)
-        @inbounds for ix ∈ 1:nx
-            carry = 0x00
-            for jx ∈ 1:ny
-                t = prod[ix + jx - 1] + x[ix] * y[jx] + carry
-                prod[ix + jx - 1] = t % 0x0a
-                carry = t ÷ 0x0a
-            end
-            prod[ix + ny] += carry
-        end
-        while length(prod) > 1 && prod[end] == 0x00
-            pop!(prod)
-        end
-        return prod
+function _add_at_offset!(
+    base::Vector{UInt8},
+    addend::AbstractVector{UInt8},
+    offset::Int,
+)::Vector{UInt8}
+    na = length(addend)
+    na == 0 && return base
+    needed = offset + na
+    if length(base) < needed
+        old_len = length(base)
+        resize!(base, needed)
+        @inbounds base[(old_len+1):needed] .= 0x00
     end
-
-    m = max(nx, ny) ÷ 2
-    # Little-endian split: x = x_high * 10^m + x_low
-    x_low = @view x[1:min(m, nx)]
-    x_high = m < nx ? (@view x[m+1:nx]) : UInt8[]
-    y_low = @view y[1:min(m, ny)]
-    y_high = m < ny ? (@view y[m+1:ny]) : UInt8[]
-
-    q = karatsuba(x_high, y_high) # a * c
-    r = karatsuba(x_low, y_low)   # b * d
-
-    a_plus_b = add_digits(x_high, x_low)
-    c_plus_d = add_digits(y_high, y_low)
-    p = karatsuba(a_plus_b, c_plus_d) # (a + b) * (c + d)
-
-    # cross = p - q - r
-    cross = sub_digits(sub_digits(p, q), r)
-
-    # Result = q * 10^(2m) + cross * 10^m + r
-    res = zeros(UInt8, length(q) + 2m + 2)
-    res[1:length(r)] .= r
-    res = add_at_offset(res, cross, m)
-    res = add_at_offset(res, q, 2m)
-
-    while length(res) > 1 && res[end] == 0x00
-        pop!(res)
-    end
-    res
-end
-
-function add_at_offset(base::Vector{UInt8}, addend::Vector{UInt8}, offset::Int)::Vector{UInt8}
     carry = 0x00
-    n = max(length(base), offset + length(addend) + 1)
-    length(base) < n && resize!(base, n)
-    @inbounds for ix ∈ eachindex(addend)
-        idx = offset + ix
-        t = base[idx] + addend[ix] + carry
-        base[idx] = t % 0x0a
+    @inbounds for ix ∈ 1:na
+        jx = offset + ix
+        t = base[jx] + addend[ix] + carry
+        base[jx] = t % 0x0a
         carry = t ÷ 0x0a
     end
-    idx = offset + length(addend) + 1
-    while carry > 0x00 && idx ≤ length(base)
-        t = base[idx] + carry
-        base[idx] = t % 0x0a
-        carry = t ÷ 0x0a
-        idx += 1
+    jx = needed + 1
+    while carry > 0x00
+        if jx > length(base)
+            push!(base, carry)
+            break
+        end
+        @inbounds begin
+            t = base[jx] + carry
+            base[jx] = t % 0x0a
+            carry = t ÷ 0x0a
+        end
+        jx += 1
     end
     base
 end
+
+function _grade_school_mul(
+    x::AbstractVector{UInt8},
+    y::AbstractVector{UInt8},
+)::Vector{UInt8}
+    nx, ny = length(x), length(y)
+    prod = zeros(UInt8, nx + ny)
+    @inbounds for ix ∈ 1:nx
+        xi = x[ix]
+        carry = 0x00
+        for jx ∈ 1:ny
+            idx = ix + jx - 1
+            t = prod[idx] + xi * y[jx] + carry
+            prod[idx] = t % 0x0a
+            carry = t ÷ 0x0a
+        end
+        prod[ix+ny] += carry
+    end
+    _strip_zeros!(prod)
+end
+
+function _karatsuba(
+    x::AbstractVector{UInt8},
+    y::AbstractVector{UInt8},
+    cutoff::Int,
+)::Vector{UInt8}
+    nx, ny = length(x), length(y)
+    (nx == 0 || ny == 0) && return UInt8[0x00]
+    ((nx == 1 && @inbounds(x[1]) == 0x00) || (ny == 1 && @inbounds(y[1]) == 0x00)) &&
+        return UInt8[0x00]
+
+    (nx ≤ cutoff || ny ≤ cutoff) && return _grade_school_mul(x, y)
+
+    m = max(nx, ny) ÷ 2
+    mx, my = min(m, nx), min(m, ny)
+    x_low = _strip_zeros_view(@view x[1:mx])
+    x_high = _strip_zeros_view(@view x[(mx+1):nx])
+    y_low = _strip_zeros_view(@view y[1:my])
+    y_high = _strip_zeros_view(@view y[(my+1):ny])
+
+    q = _karatsuba(x_high, y_high, cutoff) # a * c
+    r = _karatsuba(x_low, y_low, cutoff)   # b * d
+    p = _karatsuba(_add_digits(x_high, x_low), _add_digits(y_high, y_low), cutoff)
+
+    cross = _sub_digits(_sub_digits(p, q), r)
+    res = zeros(UInt8, max(length(r), length(q) + 2m + 1))
+    @inbounds res[1:length(r)] .= r
+    _add_at_offset!(res, cross, m)
+    _add_at_offset!(res, q, 2m)
+    _strip_zeros!(res)
+end
+
+# Public entry points validate once and delegate to `_karatsuba`:
+# - karatsuba(x::AbstractVector{UInt8}, y::AbstractVector{UInt8}; cutoff::Int = 16)
+# - karatsuba(x::Integer, y::Integer; cutoff::Int = 16)          # widens via Base.widen
+# - karatsuba(x::AbstractString, y::AbstractString; cutoff::Int = 16)
 
 end # module
 ```
@@ -278,7 +313,7 @@ mod tests {
     fn test_stanford_assignment_1() {
         let x = BigNum::from_str("3141592653589793238462643383279502884197169399375105820974944592");
         let y = BigNum::from_str("2718281828459045235360287471352662497757247093699959574966967627");
-        let expected = "853973422267356706546338824249615598424263541415159048451152179836569106263595462529241511674488589006676295552399201509635072";
+        let expected = "8539734222673567065463550869546574495034888535765114961879601127067743044893204848617875072216249073013374895871952806582723184";
         let product = x.karatsuba_mul(&y);
         assert_eq!(product.to_string(), expected);
     }

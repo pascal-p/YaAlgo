@@ -85,9 +85,9 @@ $$x \cdot y = B^{2m} q + B^m (p - q - r) + r$$
 - Sub-quadratic improvement over the classical grade-school $O(n^2)$ algorithm.
 
 ### 3.4 Target Solution / Verified Result
-$$x \cdot y = 853973422267356706546338824249615598424263541415159048451152179836569106263595462529241511674488589006676295552399201509635072$$
+$$x \cdot y = 8539734222673567065463550869546574495034888535765114961879601127067743044893204848617875072216249073013374895871952806582723184$$
 
-*(A 128-digit integer verified and submitted with 100% autograder score on Coursera).*
+*(A 127-digit integer verified and submitted with 100% autograder score on Coursera).*
 
 ---
 

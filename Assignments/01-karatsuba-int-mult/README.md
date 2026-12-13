@@ -51,6 +51,32 @@ Auditing [julia_orig/karatsuba-int-mult.jl](julia_orig/karatsuba-int-mult.jl) un
   - Computing absolute differences `dx = |x₀ - x₁|` and `dy = |y₁ - y₀|` with a sign flag avoids subtraction underflow for `Unsigned` types because `z₂ + z₀ ≥ dx * dy` always holds.
   - Extending `power10(m)` with `Int128(10)^m` for `m ≤ 38` prevents `Int64`/`UInt64` inputs from unnecessarily promoting to `BigInt`.
 
+## Original vs. Modern Implementation
+
+| Aspect | Original ([julia_orig/karatsuba-int-mult.jl](julia_orig/karatsuba-int-mult.jl)) | Modern ([julia/src/Karatsuba.jl](julia/src/Karatsuba.jl)) |
+| :--- | :--- | :--- |
+| **Representation** | Julia `Integer` arithmetic (`divrem`, `power10`, `length(string(x))`) | Little-endian base-10 `Vector{UInt8}` (`digits[1]` is $10^0$) |
+| **Single-digit `*` rule** | Uses multi-digit `*` / `divrem` for shifts and splits | Strictly single-digit `UInt8 * UInt8` in `_grade_school_mul` (no multi-digit `*`) |
+| **Base case** | `x < 10 \|\| y < 10` | Configurable `cutoff::Int = 16` (`cutoff = 1` exercises pure single-digit recursion) |
+| **Memory & type stability** | Allocates `String` per `split`; abstract `::Integer` annotations | Zero-copy `@view` splits with concrete `SubArray` types; type-stable helpers |
+| **Public API** | `karatsuba(x::Integer, y::Integer)` | Multiple dispatch: `AbstractVector{UInt8}`, `Integer` (widened), `AbstractString` |
+| **Shared tests** | [test/runtests.jl](test/runtests.jl) (`--orig`: 28 tests) | [test/runtests.jl](test/runtests.jl) (`--modern`: 51 tests) |
+
+### Running Checks & Tests
+
+From `Assignments/`:
+```bash
+julia --project=. tools/check.jl 01-karatsuba-int-mult --orig --jet
+julia --project=. tools/check.jl 01-karatsuba-int-mult --modern --fmt --jet
+```
+
+## Lessons Learned
+
+- **Widening over unconditional `BigInt`:** `W = widen(promote_type(typeof(x), typeof(y)))` eliminates fixed-width overflow and the `abs(typemin(Int64))` two's-complement trap while staying register-based and type-stable for `Int8..Int64` and `UInt8..UInt64`.
+- **Unsigned-safe Karatsuba differences:** Computing `dx = |x₀ - x₁|` and `dy = |y₁ - y₀|` with a sign check avoids `Unsigned` subtraction underflow because `z₂ + z₀ ≥ dx * dy` always holds.
+- **Public-boundary validation + private kernel:** Validating inputs (`cutoff ≥ 1`, digits in `0x00:0x09`, valid decimal characters) once at the public entry points keeps the recursive `_karatsuba` kernel free of redundant `O(n)` scans.
+- **Julia `resize!` & `@view` gotchas:** `resize!(v, n)` leaves newly grown elements uninitialized (must be zero-filled before accumulation), and using `@view x[(mx+1):nx]` instead of `m < nx ? (@view ...) : UInt8[]` keeps both branches type-stable as `SubArray`.
+
 ## Version compatibility
-This exercise has been tested on Julia versions >=1.0.
+This exercise has been tested on Julia versions >=1.10 (verified on Julia 1.13).
 

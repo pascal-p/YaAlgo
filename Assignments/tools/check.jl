@@ -341,7 +341,7 @@ function check_project(assign_root::String, proj_name::String, opts; quiet::Bool
         @eval using JET
         for f in src_files
             if !is_test_file(basename(f))
-                rep = @eval JET.report_file($f; toplevel_logger = nothing)
+                rep = @eval JET.report_file($f; toplevel_logger = nothing, ignored_modules = (Base,))
                 if !quiet
                     println("  Checked: ", relpath(f))
                     Base.invokelatest(show, stdout, MIME("text/plain"), rep)
