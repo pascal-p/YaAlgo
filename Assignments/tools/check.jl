@@ -344,7 +344,7 @@ function check_project(assign_root::String, proj_name::String, opts; quiet::Bool
                 rep = @eval JET.report_file($f; toplevel_logger = nothing)
                 if !quiet
                     println("  Checked: ", relpath(f))
-                    show(stdout, MIME("text/plain"), rep)
+                    Base.invokelatest(show, stdout, MIME("text/plain"), rep)
                     println()
                 end
             end
