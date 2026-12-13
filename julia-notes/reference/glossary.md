@@ -1,0 +1,93 @@
+# Idiomatic Julia Terminology Glossary
+
+**[Index](../README.md)** | **[HTML Edition](glossary.html)**
+
+Living reference of Julia macros, compiler concepts, memory invariants, and idiomatic contracts used across `julia-notes/` and `Assignments/`. Every entry has a stable lowercase `#slug` anchor shared identically between `glossary.md` and `glossary.html`.
+
+---
+
+## Macros & Indexing
+
+<a id="inbounds"></a>
+### `@inbounds`
+Macro that instructs the Julia compiler to elide runtime `BoundsError` checks for array indexing inside its scope. Because removing potential exception paths unlocks [LLVM](#llvm) auto-vectorization ([SIMD](#simd)) and [LICM](#licm), it is critical in hot inner loops — but it is an unsafe contract: an out-of-bounds index triggers [Undefined Behavior](#undefined-behavior). Verify with `julia --check-bounds=yes`.
+
+<a id="propagate-inbounds"></a>
+### `Base.@propagate_inbounds`
+Macro placed on a small indexing helper function so it inherits the caller's `@inbounds` context rather than unconditionally disabling bounds checks. Safe when called directly; zero-overhead when called inside an `@inbounds` loop.
+
+<a id="views"></a>
+### `@views` / `@view`
+Macros that turn array slice syntax (`A[lo:hi]`, `X[1:h, 1:h]`) into zero-copy [`SubArray`](#subarray) views rather than allocating copied sub-arrays. Crucial for divide-and-conquer recursion (`Karatsuba.jl`, `Strassen.jl`).
+
+<a id="subarray"></a>
+### `SubArray`
+Concrete lazy array view type returned by `view` / `@view`. Holds a reference to the parent array and index ranges/strides with zero element copying. Mixing a `SubArray` branch with a `Vector` branch in a ternary causes a type instability (`Union{SubArray, Vector}`).
+
+---
+
+## Compiler & Hardware Performance
+
+<a id="simd"></a>
+### `SIMD` (Single Instruction, Multiple Data)
+CPU vector instructions (e.g., AVX2/AVX-512, NEON) that apply one arithmetic operation across 4–16 packed lanes in a single cycle. In Julia, [LLVM](#llvm) auto-vectorizes tight contiguous loops only when control flow is predictable — removing bounds checks with [`@inbounds`](#inbounds) is often the prerequisite.
+
+<a id="llvm"></a>
+### `LLVM` (Low-Level Virtual Machine)
+The compiler backend Julia's JIT uses to lower typed Julia IR into native machine code. Inspect LLVM IR directly in the REPL via `@code_llvm` and native assembly via `@code_native`.
+
+<a id="licm"></a>
+### `LICM` (Loop-Invariant Code Motion)
+An [LLVM](#llvm) optimization pass that hoists loop-invariant loads, bounds checks, or computations outside a loop. Potential exceptions (such as unchecked `BoundsError` throws) can block LICM from reordering or hoisting memory accesses.
+
+<a id="column-major"></a>
+### Column-Major Order
+Memory layout used by Julia (and Fortran/MATLAB, opposite of C/Python row-major): elements along the **first** dimension (`M[i, j]` varying `i`) are contiguous in memory. Iterating with columns (`j`) in the outer loop and rows (`i`) in the inner loop maximizes CPU cache-line utilization and [SIMD](#simd) throughput (see `Strassen._mul_naive!`).
+
+---
+
+## Type System & Dispatch
+
+<a id="type-stability"></a>
+### Type Stability
+Property of a function whose return type depends solely on the **types** of its arguments, not their runtime values. Type-stable functions allow Julia's compiler to unbox values into registers and eliminate dynamic dispatch. Verify with `@code_warntype` or [`JET.jl`](#jet).
+
+<a id="multiple-dispatch"></a>
+### Multiple Dispatch
+Julia's core polymorphism mechanism: the method invoked at a call site is selected based on the runtime/inferred types of **all** positional arguments, not just a single receiver object. Enables clean multi-entry APIs like `karatsuba(::AbstractVector{UInt8}, ...)`, `karatsuba(::Integer, ...)`, and `karatsuba(::AbstractString, ...)`.
+
+<a id="function-specialization"></a>
+### Function Specialization
+Julia automatically compiles specialized machine code for concrete argument types, **except** that higher-order `Function` arguments are not specialized by default unless parameterized (`cmp::F where {F}`). Parameterizing `cmp::F` in `MergeSort._mergesort!` lets the compiler inline `isless`/`by`/`rev` with zero dynamic dispatch.
+
+<a id="unionall"></a>
+### `UnionAll`
+An abstract type representing the union over all values of a type parameter, written `Vector{T} where {T}` (equivalent to `Vector`) or `Matrix{<:Real}`. Useful in method signatures, but never as a struct field or container element type (which causes heap boxing).
+
+<a id="widen"></a>
+### `Base.widen`
+Standard library function that promotes a numeric type or value to the next larger width (`Int8 → Int16 → Int32 → Int64 → Int128 → BigInt`, `UInt64 → UInt128 → BigInt`). Widening inputs once at entry (`W = widen(promote_type(typeof(x), typeof(y)))`) prevents multiplication overflow and the two's-complement `abs(typemin(Int64))` trap while staying type-stable and allocation-free.
+
+<a id="promote-type"></a>
+### `promote_type`
+Standard library function returning the common promoted type for a set of types (e.g., `promote_type(Int, Float64) == Float64`). Used when allocating output containers for mixed-type inputs (e.g., `Matrix{Int} × Matrix{Float64}` in `Strassen.jl`) to avoid `InexactError`.
+
+---
+
+## Contracts, Safety & Tooling
+
+<a id="bang-convention"></a>
+### `!` Convention
+Julia naming convention signaling that a function mutates one or more of its arguments (typically the first). Idiomatic `!` functions (`merge_sort!`, `_add_at_offset!`) mutate the target in-place and return it (`res === target`); non-mutating counterparts (`merge_sort`) return a fresh copy without aliasing the input.
+
+<a id="public-boundary-pattern"></a>
+### Public-Boundary Pattern
+Idiomatic architecture separating **public entry points** (which validate invariants once and throw standard exceptions like `ArgumentError` or `DimensionMismatch`) from a **private recursive/inner kernel** (which trusts validated preconditions and uses [`@inbounds`](#inbounds) with zero redundant validation overhead).
+
+<a id="undefined-behavior"></a>
+### Undefined Behavior (`UB`)
+Program behavior for which the language makes no guarantees — e.g., out-of-bounds indexing inside [`@inbounds`](#inbounds) or reading uninitialized elements after `resize!(v, n)` without zero-filling. May silently corrupt memory, produce wrong answers, or crash with `SIGSEGV`.
+
+<a id="jet"></a>
+### `JET.jl`
+Static analysis package for Julia that runs abstract interpretation over code to catch undefined variables, method errors, and type instabilities without executing tests. Integrated into `Assignments/tools/check.jl` via `--jet`.

@@ -1,0 +1,30 @@
+# Julia Mastery Notes (`julia-notes/`)
+
+> Deepening modern Julia (1.10–1.13) fluency through the `Stanford_Algos` re-implementations — paired Markdown & offline interactive HTML units with flashcards, strict retrieval quizzes, and a living terminology glossary.
+
+- **[Learning Mission](MISSION.md)** — Core goals, target capabilities, and methodology.
+- **[Learner Profile & Conventions](PROFILE.md)** — Background, progress snapshot, and quiz/glossary rules.
+- **[Living Glossary](reference/glossary.md)** ([HTML edition](reference/glossary.html)) — Idiomatic Julia macros, compiler terms, and contracts (`18` entries).
+
+---
+
+## Units & Curriculum Roadmap
+
+| Unit | Status | Topic | Grounded In | Formats |
+| :---: | :---: | :--- | :--- | :--- |
+| **01** | **Live** | `@inbounds`, Bounds Checking, SIMD & the Public-Boundary Pattern | `Karatsuba.jl`, `MergeSort.jl`, `Strassen.jl` | [Markdown](lessons/01-inbounds-and-bounds-checking.md) · [HTML](lessons/01-inbounds-and-bounds-checking.html) |
+| **02** | Planned | `@views`, `SubArray` & Column-Major Memory Layout | `Karatsuba.jl`, `Strassen.jl` | — |
+| **03** | Planned | Type Stability, `UnionAll`, `JET` & Compiler Inference | `MergeSort.jl`, `Strassen.jl`, `Karatsuba.jl` | — |
+| **04** | Planned | Exact Integer Math, `Base.widen`, `promote_type` & Overflow Safety | `Karatsuba.jl`, `Strassen.jl` | — |
+| **05** | Planned | Multiple Dispatch, Comparator Specialization (`cmp::F`) & `Base` Contracts | `MergeSort.jl`, `Karatsuba.jl` | — |
+| **06** | Planned | Allocation-Free Workspace Patterns (Scratch Buffers & `resize!` Pitfalls) | `MergeSort.jl`, `Strassen.jl`, `Karatsuba.jl` | — |
+
+---
+
+## Validation
+
+Run from `Stanford_Algos/`:
+```bash
+julia julia-notes/tools/check_notes.jl
+```
+Verifies `.md` ↔ `.html` file pairing, relative links, glossary `#anchor` resolution, and HTML quiz metadata.

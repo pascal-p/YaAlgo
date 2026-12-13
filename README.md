@@ -4,6 +4,7 @@
 - **Instructor**: Prof. Tim Roughgarden ([*Algorithms Illuminated*, Parts 1–4](http://www.algorithmsilluminated.org/))
 - **Completion Timeline**: October 2020 – January 2021 (Final Grades: C01 **97.00%**, C02 **98.00%**, C03 **99.50%**, C04 **98.00%**)
 - **Programming Assignments Hub**: **[`Assignments/README.md`](Assignments/README.md)** — consolidated specifications, 38 Julia project folders (16/16 graded PAs at 100% + 22 companion data structures & optional algorithms), completion tracker, and algorithmic topic index.
+- **Julia Mastery Notes**: **[`julia-notes/README.md`](julia-notes/README.md)** — dual Markdown & offline interactive HTML learning units, flashcards, retrieval quizzes, and living idiomatic Julia glossary.
 - **Canonical Test Suite**: [`beaunus/stanford-algs`](https://github.com/beaunus/stanford-algs)
 - **Next Engineering Goal**: Clean-room re-implementation of all 16 programming assignments and shared foundation modules in both **modern, idiomatic Julia** and **Rust (`std`-only)**.
 
@@ -36,6 +37,7 @@ Stanford_Algos/
 ├── Assignments/                     # All Julia implementations (38 projects: 01-* .. 21-*) + Project.toml
 │   ├── README.md                    # Master Assignments Index, Summaries, Julia Inventory & Topic Index
 │   └── 01-karatsuba-int-mult/ .. 21-2-2-sat/  # Per-project README.md, .jl source, runtests*.jl & testfiles/
+├── julia-notes/                     # Modern Julia mastery units (.md + offline .html), glossary & check_notes.jl
 ├── admin/                           # Local certificates & Coursera progress captures (git-ignored)
 └── resources/                       # Local compiled problem sets & final exam PDFs (git-ignored)
 ```

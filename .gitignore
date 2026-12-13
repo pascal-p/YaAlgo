@@ -11,6 +11,9 @@
 *.BAK
 
 admin/
+assets
+julia-notes/assets
+julia-notes/**/*.html
 resources/
 
 Assignments/*/testfiles/problem8.10.txt
