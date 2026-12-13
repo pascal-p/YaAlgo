@@ -150,12 +150,39 @@ function is_heavy_test(fname::String)::Bool
     return occursin("challenge", low) || occursin("perf", low) || occursin("timing", low)
 end
 
-function discover_test_files(proj_dir::String; challenge::Bool, otests::Union{Nothing,String})::Vector{String}
+function discover_test_files(
+    proj_root::String,
+    proj_dir::String;
+    challenge::Bool,
+    otests::Union{Nothing,String},
+)::Tuple{Vector{String},Bool,String}
+    shared_test_dir = joinpath(proj_root, "test")
     if !isnothing(otests)
-        p = isfile(otests) ? abspath(otests) : joinpath(proj_dir, otests)
-        isfile(p) || error("Missing test file: $p")
-        return [p]
+        if isfile(otests)
+            p = abspath(otests)
+            is_shared = dirname(p) == shared_test_dir
+            return ([p], is_shared, dirname(p))
+        elseif isdir(shared_test_dir) && isfile(joinpath(shared_test_dir, otests))
+            return ([joinpath(shared_test_dir, otests)], true, shared_test_dir)
+        else
+            p = joinpath(proj_dir, otests)
+            isfile(p) || error("Missing test file: $p")
+            return ([p], false, proj_dir)
+        end
     end
+
+    if isdir(shared_test_dir)
+        shared_tests = String[]
+        for f in sort(readdir(shared_test_dir))
+            if is_test_file(f) && (challenge || !is_heavy_test(f))
+                push!(shared_tests, joinpath(shared_test_dir, f))
+            end
+        end
+        if !isempty(shared_tests)
+            return (shared_tests, true, shared_test_dir)
+        end
+    end
+
     tests = String[]
     for f in sort(readdir(proj_dir))
         if is_test_file(f)
@@ -164,7 +191,7 @@ function discover_test_files(proj_dir::String; challenge::Bool, otests::Union{No
             end
         end
     end
-    return tests
+    return (tests, false, proj_dir)
 end
 
 function check_syntax(files::Vector{String}; quiet::Bool = false)::Bool
@@ -204,14 +231,15 @@ end
 
 function run_single_test_subprocess(
     assign_root::String,
-    proj_dir::String,
+    run_dir::String,
     test_file::String;
+    extra_args::Vector{String} = String[],
     timeout::Float64,
     quiet::Bool = false,
 )
     julia_exe = Base.julia_cmd()[1]
     color_flag = quiet ? "--color=no" : "--color=yes"
-    cmd = Cmd(`$julia_exe $color_flag --project=$assign_root $test_file`; dir = proj_dir)
+    cmd = Cmd(`$julia_exe $color_flag --project=$assign_root $test_file $extra_args`; dir = run_dir)
     out = Pipe()
     err = Pipe()
     proc = run(pipeline(cmd, stdout = out, stderr = err), wait = false)
@@ -268,19 +296,22 @@ function run_single_test_subprocess(
     end
 end
 
-function resolve_target_dir(proj_dir::String, target_mode::Symbol)::Union{Nothing,String}
+function resolve_target_dir(
+    proj_dir::String,
+    target_mode::Symbol,
+)::Tuple{Union{Nothing,String},Symbol}
     if target_mode == :orig
         d = joinpath(proj_dir, "julia_orig")
-        return isdir(d) ? d : nothing
+        return (isdir(d) ? d : nothing, :orig)
     elseif target_mode == :modern
         d = joinpath(proj_dir, "julia")
-        return isdir(d) ? d : nothing
+        return (isdir(d) ? d : nothing, :modern)
     else
         d_mod = joinpath(proj_dir, "julia")
-        isdir(d_mod) && return d_mod
+        isdir(d_mod) && return (d_mod, :modern)
         d_orig = joinpath(proj_dir, "julia_orig")
-        isdir(d_orig) && return d_orig
-        return proj_dir
+        isdir(d_orig) && return (d_orig, :orig)
+        return (proj_dir, :legacy)
     end
 end
 
@@ -288,26 +319,34 @@ function check_project(assign_root::String, proj_name::String, opts; quiet::Bool
     proj_root = isdir(proj_name) ? abspath(proj_name) : joinpath(assign_root, proj_name)
     isdir(proj_root) || error("Project directory not found: $proj_root")
 
-    proj_dir = resolve_target_dir(proj_root, opts.target_mode)
+    proj_dir, effective_mode = resolve_target_dir(proj_root, opts.target_mode)
     if isnothing(proj_dir)
         return (project = basename(proj_root), syntax = true, fmt = true, passed = 0, failed = 0, timeout = 0, details = ["No $(opts.target_mode) directory"])
     end
 
-    files = collect_jl_files(proj_dir)
-    if isempty(files)
+    src_files = collect_jl_files(proj_dir)
+    shared_test_dir = joinpath(proj_root, "test")
+    shared_test_files = isdir(shared_test_dir) ? collect_jl_files(shared_test_dir) : String[]
+    all_files = vcat(src_files, shared_test_files)
+
+    if isempty(all_files)
         return (project = basename(proj_root), syntax = false, fmt = true, passed = 0, failed = 0, timeout = 0, details = ["No .jl files"])
     end
 
-    syn_ok = check_syntax(files; quiet = quiet)
-    fmt_ok = opts.no_fmt ? true : check_format(files; overwrite = opts.fmt, quiet = quiet)
+    syn_ok = check_syntax(all_files; quiet = quiet)
+    fmt_ok = opts.no_fmt ? true : check_format(all_files; overwrite = opts.fmt, quiet = quiet)
 
     if opts.jet
         !quiet && println("==> 3. Static analysis (JET)")
         @eval using JET
-        for f in files
+        for f in src_files
             if !is_test_file(basename(f))
                 rep = @eval JET.report_file($f; toplevel_logger = nothing)
-                !quiet && println("  Checked: ", relpath(f), " -> ", rep)
+                if !quiet
+                    println("  Checked: ", relpath(f))
+                    show(stdout, MIME("text/plain"), rep)
+                    println()
+                end
             end
         end
     end
@@ -318,10 +357,27 @@ function check_project(assign_root::String, proj_name::String, opts; quiet::Bool
     details = String[]
 
     if opts.test
-        test_files = discover_test_files(proj_dir; challenge = opts.challenge, otests = opts.otests)
-        !quiet && println("==> 4. Running tests ($(length(test_files)) file(s))")
+        test_files, is_shared, run_dir = discover_test_files(
+            proj_root,
+            proj_dir;
+            challenge = opts.challenge,
+            otests = opts.otests,
+        )
+        extra_args = if is_shared && effective_mode in (:orig, :modern)
+            ["--$(effective_mode)"]
+        else
+            String[]
+        end
+        !quiet && println("==> 4. Running tests ($(length(test_files)) file(s), target=$(effective_mode))")
         for tf in test_files
-            res = run_single_test_subprocess(assign_root, proj_dir, tf; timeout = opts.timeout, quiet = quiet)
+            res = run_single_test_subprocess(
+                assign_root,
+                run_dir,
+                tf;
+                extra_args = extra_args,
+                timeout = opts.timeout,
+                quiet = quiet,
+            )
             if res.status == :pass
                 passed += 1
             elseif res.status == :timeout
