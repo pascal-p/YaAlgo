@@ -10,7 +10,7 @@
 - `C0[1-4]/w0[1-4]/BLUEPRINT.md` — reference design sketches for modern Julia (and future Rust) re-implementations; treat as a starting point to discuss, not a rigid spec.
 - `Assignments/Project.toml` — shared Julia project environment (`julia --project=.` from `Assignments/`).
 - `Assignments/tools/check.jl` — unified syntax, `JuliaFormatter`, `JET`, and test runner (`--help` for all flags).
-- `julia-notes/` — modern Julia mastery workspace (`README.md`/`index.html`, `lessons/*.{md,html}`, `reference/glossary.{md,html}`, `tools/check_notes.jl`); keep `.md`/`.html` pairs content-synced and add newly encountered Julia terms to the glossary.
+- `julia-notes/` — modern Julia mastery workspace (`README.md`/`index.html`, `lessons/*.{md,html}`, `reference/glossary.{md,html}`, `reference/style-guide.md`, `tools/check_notes.jl`); keep `.md`/`.html` pairs content-synced, add newly encountered Julia terms to the glossary, and follow `reference/style-guide.md` when authoring `julia/src/`.
 
 ## Per-Assignment Layout (`Assignments/<NN-name>/`)
 - `julia_orig/` — original 2020–2021 Julia solution. Treat as mostly read-only and preserve its original style; modify **only** to fix correctness bugs.

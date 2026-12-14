@@ -122,6 +122,10 @@ function check_links(errors::Vector{String}, md_glossary_ids::Set{String}, html_
                         end
                     else
                         parts = split(url, "#"; limit = 2)
+                        if endswith(parts[1], ".html")
+                            push!(errors, "$(relpath(path, NOTES_ROOT)): markdown file must not link to HTML target $url")
+                            continue
+                        end
                         target = normpath(joinpath(root, parts[1]))
                         if !isfile(target)
                             push!(errors, "$(relpath(path, NOTES_ROOT)): missing target $url")

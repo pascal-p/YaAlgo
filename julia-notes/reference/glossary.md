@@ -1,6 +1,6 @@
 # Idiomatic Julia Terminology Glossary
 
-**[Index](../README.md)** | **[HTML Edition](glossary.html)**
+**[Index](../README.md)** | **[Style Guide](style-guide.md)**
 
 Living reference of Julia macros, compiler concepts, memory invariants, and idiomatic contracts used across `julia-notes/` and `Assignments/`. Every entry has a stable lowercase `#slug` anchor shared identically between `glossary.md` and `glossary.html`.
 

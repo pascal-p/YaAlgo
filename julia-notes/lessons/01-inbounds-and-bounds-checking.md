@@ -1,6 +1,6 @@
 # Unit 01: `@inbounds`, Bounds Checking, SIMD & the Public-Boundary Pattern
 
-**[Index](../README.md)** | **[Glossary](../reference/glossary.md)** | **[HTML Edition](01-inbounds-and-bounds-checking.html)**
+**[Index](../README.md)** | **[Glossary](../reference/glossary.md)** | **[Style Guide](../reference/style-guide.md)**
 
 > **Grounded in:** `Assignments/01-karatsuba-int-mult/julia/src/Karatsuba.jl`, `Assignments/01-merge-sort/julia/src/MergeSort.jl`, `Assignments/01-strassen-algo/julia/src/Strassen.jl`
 
