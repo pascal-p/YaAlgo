@@ -42,7 +42,15 @@ An [LLVM](#llvm) optimization pass that hoists loop-invariant loads, bounds chec
 
 <a id="column-major"></a>
 ### Column-Major Order
-Memory layout used by Julia (and Fortran/MATLAB, opposite of C/Python row-major): elements along the **first** dimension (`M[i, j]` varying `i`) are contiguous in memory. Iterating with columns (`j`) in the outer loop and rows (`i`) in the inner loop maximizes CPU cache-line utilization and [SIMD](#simd) throughput (see `Strassen._mul_naive!`).
+Memory layout used by Julia (and Fortran/MATLAB, opposite of C/Python row-major): elements along the **first** dimension (`M[i, j]` varying `i`) are contiguous in memory. Iterating with columns (`j`) in the outer loop and rows (`i`) in the inner loop maximizes CPU [Cache Line](#cache-line) utilization and [SIMD](#simd) throughput (see `Strassen._mul_naive!`).
+
+<a id="stride"></a>
+### Stride
+The number of elements in memory between consecutive entries along a given array dimension. In an `m × n` column-major Julia matrix, the row stride is `1` (contiguous) and the column stride is `m`. Inspect strides in the REPL with `strides(M)`.
+
+<a id="cache-line"></a>
+### Cache Line
+The fixed-size block of memory (typically **64 bytes** = 8 `Float64` or `Int64` values) transferred between RAM and CPU L1/L2 caches on every load. Stride-1 access uses every byte of each fetched cache line; large-stride access wastes most of each line and stalls on cache misses.
 
 ---
 

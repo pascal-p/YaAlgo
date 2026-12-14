@@ -32,15 +32,15 @@ function _mul_naive!(Z::AbstractMatrix, X::AbstractMatrix, Y::AbstractMatrix)
     m, k = size(X)
     p = size(Y, 2)
     fill!(Z, zero(eltype(Z)))
-    @inbounds for jx in 1:p
-        for kx in 1:k
+    @inbounds for jx ∈ 1:p
+        for kx ∈ 1:k
             ykj = Y[kx, jx]
-            for ix in 1:m
+            for ix ∈ 1:m
                 Z[ix, jx] += X[ix, kx] * ykj
             end
         end
     end
-    return Z
+    Z
 end
 ```
 
@@ -83,9 +83,9 @@ function _add_digits(a::AbstractVector{UInt8}, b::AbstractVector{UInt8})::Vector
     n = max(na, nb)
     res = Vector{UInt8}(undef, n + 1)
     carry = 0x00
-    @inbounds for ix in 1:n
-        va = ix <= na ? a[ix] : 0x00
-        vb = ix <= nb ? b[ix] : 0x00
+    @inbounds for ix ∈ 1:n
+        va = ix ≤ na ? a[ix] : 0x00
+        vb = ix ≤ nb ? b[ix] : 0x00
         total = va + vb + carry
         res[ix] = total % 0x0a
         carry = total ÷ 0x0a
@@ -100,9 +100,8 @@ end
 If you factor out a small custom indexing helper (e.g., `get_digit(a, ix)`), do **not** put `@inbounds` directly inside it — otherwise calling `get_digit(a, 999)` directly from user code would silently cause UB. Instead, annotate it with [`Base.@propagate_inbounds`](../reference/glossary.md#propagate-inbounds):
 
 ```julia
-Base.@propagate_inbounds function get_digit(a::AbstractVector{UInt8}, ix::Int)
-    return ix <= length(a) ? a[ix] : 0x00
-end
+Base.@propagate_inbounds get_digit(a::AbstractVector{UInt8}, ix::Int) =
+    ix ≤ length(a) ? a[ix] : 0x00
 ```
 
 - Called directly: bounds checking stays **on**.
@@ -116,14 +115,14 @@ end
 Define two tiny functions in the Julia REPL:
 ```julia
 function add_checked!(out, a, b)
-    for i in eachindex(out, a, b)
-        out[i] = a[i] + b[i]
+    for ix ∈ eachindex(out, a, b)
+        out[ix] = a[ix] + b[ix]
     end
 end
 
 function add_fast!(out, a, b)
-    @inbounds for i in eachindex(out, a, b)
-        out[i] = a[i] + b[i]
+    @inbounds for ix ∈ eachindex(out, a, b)
+        out[ix] = a[ix] + b[ix]
     end
 end
 ```
@@ -132,12 +131,12 @@ Run `@code_llvm debuginfo=:none add_checked!(zeros(16), zeros(16), zeros(16))` v
 <details>
 <summary>Reveal What to Look For</summary>
 
-In `add_fast!`, LLVM emits `vector.body` with `fadd <4 x double>` (4 `Float64` additions per instruction on AVX2) and no `throw_boundserror` call. In `add_checked!`, even though `eachindex(out, a, b)` checks axes once up front, compare how `for i in 1:length(out)` without `@inbounds` keeps `throw_boundserror` inside the loop body and blocks vectorization.
+In `add_fast!`, LLVM emits `vector.body` with `fadd <4 x double>` (4 `Float64` additions per instruction on AVX2) and no `throw_boundserror` call. In `add_checked!`, even though `eachindex(out, a, b)` checks axes once up front, compare how `for ix ∈ 1:length(out)` without `@inbounds` keeps `throw_boundserror` inside the loop body and blocks vectorization.
 
 </details>
 
 ### Challenge 2 — Catch a Planted Bug with `--check-bounds=yes`
-Write a 3-line function that accidentally indexes `v[i + 1]` inside `@inbounds for i in eachindex(v)`. Run it once with default `julia` and once with `julia --check-bounds=yes`.
+Write a 3-line function that accidentally indexes `v[ix + 1]` inside `@inbounds for ix ∈ eachindex(v)`. Run it once with default `julia` and once with `julia --check-bounds=yes`.
 
 <details>
 <summary>Reveal Expected Outcome</summary>

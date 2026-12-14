@@ -14,6 +14,7 @@
   - `01-strassen-algo` — 3-buffer per-level workspace, zero-copy `@view` quadrants, column-major `j, k, i` base case, `nextpow(2, n)`, `AbstractMatrix{<:Number}` + `DimensionMismatch`.
 - **Units Authored:**
   - `01-inbounds-and-bounds-checking` — `@inbounds`, Bounds Checking, SIMD & the Public-Boundary Pattern.
+  - `02-views-subarray-and-column-major` — `@views`, `SubArray` & Column-Major Memory Layout.
 
 ## Authoring & Quiz Conventions
 - **Content Parity:** `.md` and `.html` files must stay 100% in sync on content, differing only in presentation richness (interactive flashcards/quizzes and visual styling in `.html`; collapsible `<details>` blocks in `.md`).
