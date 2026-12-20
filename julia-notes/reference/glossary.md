@@ -58,7 +58,23 @@ The fixed-size block of memory (typically **64 bytes** = 8 `Float64` or `Int64` 
 
 <a id="type-stability"></a>
 ### Type Stability
-Property of a function whose return type depends solely on the **types** of its arguments, not their runtime values. Type-stable functions allow Julia's compiler to unbox values into registers and eliminate dynamic dispatch. Verify with `@code_warntype` or [`JET.jl`](#jet).
+Property of a function whose return type depends solely on the **types** of its arguments, not their runtime values. Type-stable functions allow Julia's compiler to unbox values into registers and eliminate dynamic dispatch. Verify with [`@code_warntype`](#code-warntype) or [`JET.jl`](#jet).
+
+<a id="boxing"></a>
+### Boxing (Heap Boxing)
+Wrapping a value in a heap-allocated tagged container (conceptually like Rust's `Box<dyn Any>` or C's `void*` with a type tag) when the compiler cannot prove a concrete type at compile time (e.g., elements of `Vector{Any}`, abstract struct fields, or `Core.Box` captured variables). Adds heap allocations, pointer indirection, and runtime dispatch overhead.
+
+<a id="type-invariance"></a>
+### Type Invariance
+Julia's rule that parametric types do not inherit subtyping from their type parameters: `Vector{Int} <: Vector{Real}` is `false`, even though `Int <: Real`. Use covariant [`UnionAll`](#unionall) bounds (`AbstractVector{<:Real}`) in method signatures while keeping concrete containers (`Vector{Int}`) invariant for unboxed flat memory layout.
+
+<a id="union-splitting"></a>
+### Small-Union Splitting
+Compiler optimization in which Julia handles small `Union` types (typically ≤ 3–4 concrete types, such as `Union{Int, Nothing}` or a two-closure comparator union) by emitting fast inline type-tag branches instead of heap [Boxing](#boxing) and dynamic dispatch. Shown in yellow in [`@code_warntype`](#code-warntype).
+
+<a id="function-barrier"></a>
+### Function Barrier
+Design pattern that isolates a dynamic or type-unstable step in an outer function and passes the resulting value into a typed inner kernel (e.g., `MergeSort.merge_sort!` passing `cmp` into `_mergesort!(..., cmp::F)`). Dynamic dispatch occurs **once** at the call boundary, and the hot inner loop runs fully specialized on concrete types.
 
 <a id="multiple-dispatch"></a>
 ### Multiple Dispatch
@@ -95,6 +111,10 @@ Idiomatic architecture separating **public entry points** (which validate invari
 <a id="undefined-behavior"></a>
 ### Undefined Behavior (`UB`)
 Program behavior for which the language makes no guarantees — e.g., out-of-bounds indexing inside [`@inbounds`](#inbounds) or reading uninitialized elements after `resize!(v, n)` without zero-filling. May silently corrupt memory, produce wrong answers, or crash with `SIGSEGV`.
+
+<a id="code-warntype"></a>
+### `@code_warntype`
+REPL introspection macro (`@code_warntype f(args...)`) that displays Julia's type-inferred lowered IR for a specific call. Highlights abstract types, `Any`, and `Core.Box` in **red** (likely performance bugs) and small `Union` types handled by [Small-Union Splitting](#union-splitting) in **yellow**.
 
 <a id="jet"></a>
 ### `JET.jl`
