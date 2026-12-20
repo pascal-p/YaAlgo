@@ -4,7 +4,7 @@
 
 - **[Learning Mission](MISSION.md)** — Core goals, target capabilities, and methodology.
 - **[Learner Profile & Conventions](PROFILE.md)** — Background, progress snapshot, and quiz/glossary rules.
-- **[Living Glossary](reference/glossary.md)** — Idiomatic Julia macros, compiler terms, and contracts (`25` entries).
+- **[Living Glossary](reference/glossary.md)** — Idiomatic Julia macros, compiler terms, and contracts (`29` entries).
 - **[Personal Julia Style Guide](reference/style-guide.md)** — Living coding style preferences (`∈`, `ix/jx/kx`, Unicode math, one-liners, implicit returns).
 
 ---
@@ -16,7 +16,7 @@
 | **01** | **Live** | `@inbounds`, Bounds Checking, SIMD & the Public-Boundary Pattern | `Karatsuba.jl`, `MergeSort.jl`, `Strassen.jl` | [01-inbounds-and-bounds-checking.md](lessons/01-inbounds-and-bounds-checking.md) |
 | **02** | **Live** | `@views`, `SubArray` & Column-Major Memory Layout | `Karatsuba.jl`, `Strassen.jl` | [02-views-subarray-and-column-major.md](lessons/02-views-subarray-and-column-major.md) |
 | **03** | **Live** | Type Stability, `UnionAll`, `JET` & Compiler Inference | `MergeSort.jl`, `Strassen.jl`, `Karatsuba.jl` | [03-type-stability-unionall-and-jet.md](lessons/03-type-stability-unionall-and-jet.md) |
-| **04** | Planned | Exact Integer Math, `Base.widen`, `promote_type` & Overflow Safety | `Karatsuba.jl`, `Strassen.jl` | — |
+| **04** | **Live** | Exact Integer Math, `Base.widen`, `promote_type` & Overflow Safety | `Karatsuba.jl`, `Strassen.jl`, `MergeSort.jl` | [04-exact-math-widen-and-overflow.md](lessons/04-exact-math-widen-and-overflow.md) |
 | **05** | Planned | Multiple Dispatch, Comparator Specialization (`cmp::F`) & `Base` Contracts | `MergeSort.jl`, `Karatsuba.jl` | — |
 | **06** | Planned | Allocation-Free Workspace Patterns (Scratch Buffers & `resize!` Pitfalls) | `MergeSort.jl`, `Strassen.jl`, `Karatsuba.jl` | — |
 
@@ -29,3 +29,9 @@ Run from `Stanford_Algos/`:
 julia julia-notes/tools/check_notes.jl
 ```
 Verifies `.md` ↔ `.html` file pairing, relative links, glossary `#anchor` resolution, and HTML quiz metadata.
+
+
+
+---
+<p><sub><em>2026, Corto Inc</em></sub></p>
+

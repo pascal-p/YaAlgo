@@ -16,6 +16,7 @@
   - `01-inbounds-and-bounds-checking` — `@inbounds`, Bounds Checking, SIMD & the Public-Boundary Pattern.
   - `02-views-subarray-and-column-major` — `@views`, `SubArray` & Column-Major Memory Layout.
   - `03-type-stability-unionall-and-jet` — Type Stability, `UnionAll`, `JET` & Compiler Inference.
+  - `04-exact-math-widen-and-overflow` — Exact Integer Math, `Base.widen`, `promote_type` & Overflow Safety.
 
 ## Authoring & Quiz Conventions
 - **Content Parity:** `.md` and `.html` files must stay 100% in sync on content, differing only in presentation richness (interactive flashcards/quizzes and visual styling in `.html`; collapsible `<details>` blocks in `.md`).

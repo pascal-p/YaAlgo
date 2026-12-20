@@ -96,6 +96,22 @@ Standard library function that promotes a numeric type or value to the next larg
 ### `promote_type`
 Standard library function returning the common promoted type for a set of types (e.g., `promote_type(Int, Float64) == Float64`). Used when allocating output containers for mixed-type inputs (e.g., `Matrix{Int} × Matrix{Float64}` in `Strassen.jl`) to avoid `InexactError`.
 
+<a id="twos-complement"></a>
+### Two's-Complement Wrapping & `typemin` Trap
+Fixed-width integers in Julia wrap silently modulo `2^N` on overflow (unlike Python's arbitrary-precision `int`). In signed two's complement, `typemin(Int64) == -2^63` has no positive `Int64` representation, so `abs(typemin(Int64)) == typemin(Int64)` remains negative unless widened first with [`Base.widen`](#widen).
+
+<a id="divrem"></a>
+### `divrem` / `÷` / `%`
+Exact integer division primitives: `divrem(x, b)` computes `(x ÷ b, x % b)` in a single CPU instruction (quotient truncated toward zero and remainder with dividend's sign). Prefer `divrem`, `÷`, `%`, `fld`, and `cld` over floating-point `/` to avoid precision loss.
+
+<a id="nextpow"></a>
+### `nextpow` / `ndigits` / `isqrt`
+Exact integer math functions in `Base` that avoid lossy `Float64` conversions (53-bit significand limit) and temporary allocations: `nextpow(2, n)` finds the smallest power of two `≥ n` (`Strassen.jl`), `ndigits(x; base = 10)` counts digits without allocating a `String`, and `isqrt(n)` computes exact `⌊√n⌋`.
+
+<a id="checked-arithmetic"></a>
+### `Base.Checked` (Checked Arithmetic)
+Standard library submodule providing overflow-checking operations (`checked_add`, `checked_sub`, `checked_mul`, `add_with_overflow`) that throw `OverflowError` (or return `(result, overflowed)`) instead of silently wrapping. Useful when silent wrap-around is unacceptable and widening is not desired.
+
 ---
 
 ## Contracts, Safety & Tooling
