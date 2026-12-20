@@ -24,6 +24,22 @@ Macros that turn array slice syntax (`A[lo:hi]`, `X[1:h, 1:h]`) into zero-copy [
 ### `SubArray`
 Concrete lazy array view type returned by `view` / `@view`. Holds a reference to the parent array and index ranges/strides with zero element copying. Mixing a `SubArray` branch with a `Vector` branch in a ternary causes a type instability (`Union{SubArray, Vector}`).
 
+<a id="undef-initialization"></a>
+### `undef` Initialization
+Array constructor tag (`Vector{UInt8}(undef, n)`, `Matrix{T}(undef, m, n)`) that allocates memory without zero-filling it (like C `malloc`). Saves a zeroing pass when every element will be overwritten before being read, but reading an unwritten slot yields arbitrary garbage ([Undefined Behavior](#undefined-behavior)).
+
+<a id="resize-uninitialized"></a>
+### `resize!` Uninitialized Tail Pitfall
+Calling `resize!(v, n)` to grow a `Vector` beyond its current length leaves the newly exposed tail `v[(old_len + 1):n]` **uninitialized** (may contain stale or arbitrary bytes). Always explicitly zero-fill (`v[(old_len + 1):n] .= 0x00`) before accumulating into grown slots (see `Karatsuba._add_at_offset!`).
+
+<a id="similar-and-copyto"></a>
+### `similar` / `copyto!` / `sizehint!`
+Core workspace primitives: `similar(v)` allocates an uninitialized array matching `v`'s type and shape (`MergeSort.merge_sort!`); `copyto!` performs fast bulk memory copies (often `memmove`/`memcpy`) without allocating; `sizehint!(v, n)` pre-reserves backing capacity to avoid repeated reallocations during `push!`.
+
+<a id="broadcast-fusion"></a>
+### Broadcast Fusion (Dot Syntax `.=`, `.+`)
+Julia compiler guarantee that chained dotted operations (`A .= B .+ C .- D`) fuse at the syntax level into a single loop with zero intermediate temporary array allocations, unlike non-dotted `A = B + C - D` which allocates a new array for each operator.
+
 ---
 
 ## Compiler & Hardware Performance
@@ -80,6 +96,14 @@ Design pattern that isolates a dynamic or type-unstable step in an outer functio
 ### Multiple Dispatch
 Julia's core polymorphism mechanism: the method invoked at a call site is selected based on the runtime/inferred types of **all** positional arguments, not just a single receiver object. Enables clean multi-entry APIs like `karatsuba(::AbstractVector{UInt8}, ...)`, `karatsuba(::Integer, ...)`, and `karatsuba(::AbstractString, ...)`.
 
+<a id="type-piracy"></a>
+### Type Piracy
+Defining or extending a method on a function you do not own (e.g., `Base.+`) for argument types you also do not own (e.g., `String`). Because method tables are global, type piracy silently alters behavior across unrelated packages and triggers invalidations; always wrap foreign types in your own `struct` or define your own function.
+
+<a id="method-ambiguity"></a>
+### Method Ambiguity
+Dispatch conflict occurring when two methods match a call equally well and neither signature is strictly more specific than the other (e.g., `f(::Int, ::Real)` vs. `f(::Real, ::Int)` called with `f(1, 2)`), throwing a `MethodError` at runtime. Resolve by defining the specific intersection method `f(::Int, ::Int)` or keeping signatures orthogonal.
+
 <a id="function-specialization"></a>
 ### Function Specialization
 Julia automatically compiles specialized machine code for concrete argument types, **except** that higher-order `Function` arguments are not specialized by default unless parameterized (`cmp::F where {F}`). Parameterizing `cmp::F` in `MergeSort._mergesort!` lets the compiler inline `isless`/`by`/`rev` with zero dynamic dispatch.
@@ -119,6 +143,10 @@ Standard library submodule providing overflow-checking operations (`checked_add`
 <a id="bang-convention"></a>
 ### `!` Convention
 Julia naming convention signaling that a function mutates one or more of its arguments (typically the first). Idiomatic `!` functions (`merge_sort!`, `_add_at_offset!`) mutate the target in-place and return it (`res === target`); non-mutating counterparts (`merge_sort`) return a fresh copy without aliasing the input.
+
+<a id="isless-vs-lt"></a>
+### `isless` vs. `<` (Total Ordering & Sort Stability)
+Standard sorting predicate difference: `<` follows IEEE-754 (`NaN < x` and `x < NaN` are both `false`, and `-0.0 < 0.0` is `false`), which breaks total ordering. `isless` defines a strict total order (`isless(-0.0, 0.0) == true`, `NaN` sorts to the end) and is the idiomatic default `lt = isless` for stable sorting (`MergeSort.jl`).
 
 <a id="public-boundary-pattern"></a>
 ### Public-Boundary Pattern

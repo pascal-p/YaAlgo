@@ -7,7 +7,7 @@
   - **Lisp & Julia (prior 1.0–1.6 era):** Comfortable with multiple dispatch, macros, recursion, and functional pipelines. Goal is to update to modern Julia (1.10–1.13) and deepen compiler/performance intuition.
 - **Primary Vehicle:** Clean-room modernization of `Stanford_Algos/Assignments/` (16 graded PAs + companion algorithms & data structures).
 
-## Current Modernization Snapshot (Updated 2026-12-14)
+## Current Modernization Snapshot (Updated 2026-12-20)
 - **Completed Assignments (Audit + Modern Julia + Shared Tests + `JET` clean):**
   - `01-karatsuba-int-mult` — `Base.widen`, unsigned-safe differences, public-boundary validation + private `_karatsuba` kernel, `Vector{UInt8}` + `@view` splits, `resize!` zero-fill fix.
   - `01-merge-sort` — `!` in-place mutation contract, single scratch buffer with left-half-only copy, insertion-sort cutoff, stability via `isless` only (`rev = true`), comparator specialization `cmp::F`.
@@ -17,6 +17,8 @@
   - `02-views-subarray-and-column-major` — `@views`, `SubArray` & Column-Major Memory Layout.
   - `03-type-stability-unionall-and-jet` — Type Stability, `UnionAll`, `JET` & Compiler Inference.
   - `04-exact-math-widen-and-overflow` — Exact Integer Math, `Base.widen`, `promote_type` & Overflow Safety.
+  - `05-multiple-dispatch-specialization-and-base-contracts` — Multiple Dispatch, Comparator Specialization (`cmp::F`) & `Base` Contracts.
+  - `06-allocation-free-workspaces-and-resize-pitfalls` — Allocation-Free Workspace Patterns (Scratch Buffers & `resize!` Pitfalls).
 
 ## Authoring & Quiz Conventions
 - **Content Parity:** `.md` and `.html` files must stay 100% in sync on content, differing only in presentation richness (interactive flashcards/quizzes and visual styling in `.html`; collapsible `<details>` blocks in `.md`).
